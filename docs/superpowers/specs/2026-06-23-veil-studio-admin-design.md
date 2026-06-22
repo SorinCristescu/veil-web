@@ -68,7 +68,9 @@ definitions** that the Core backend later consumes.
 
 - **Postgres + PostGIS on Neon** — authoring/moderation system of record. Chosen as a focused
   serverless Postgres (scale-to-zero, built-in pooling, DB branching paired with Vercel
-  preview deploys) given that auth and storage are handled outside the database.
+  preview deploys) given that auth and storage are handled outside the database. Accessed via
+  Drizzle over the standard `pg` (node-postgres) driver, which works against both local
+  Docker Postgres (tests) and Neon's pooled endpoint (production).
 - **Clerk** — auth and the `player|creator|admin|merchant` role model; org/KYC linkage.
 - **Inngest** (or QStash) — durable jobs: AI drafting, validation runs, POI ingestion, Stripe
   webhooks.

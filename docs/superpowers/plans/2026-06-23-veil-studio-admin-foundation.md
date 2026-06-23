@@ -6,13 +6,13 @@
 
 **Architecture:** A single Next.js (App Router) modular monolith. Database access goes through a shared `src/server/db` layer (Drizzle + raw PostGIS SQL). Auth is Clerk; roles (`player|creator|admin|merchant`) live in Clerk `publicMetadata` and are mirrored into a `users` table. Authorization is enforced in the service layer — every Server Action re-checks role + ownership. Route groups `(studio)`, `(admin)`, `(account)` separate creator/admin/shared surfaces.
 
-**Tech Stack:** Next.js 15 (App Router) · React 19 · TypeScript · Tailwind CSS · shadcn/ui · Clerk (`@clerk/nextjs` v6) · Neon Postgres + PostGIS · Drizzle ORM (`@neondatabase/serverless`) · Vitest (unit/integration) · Playwright (E2E) · `next-intl` (i18n).
+**Tech Stack:** Next.js 16 (App Router) · React 19 · TypeScript · Tailwind CSS · shadcn/ui · Clerk (`@clerk/nextjs` v6) · Neon Postgres + PostGIS · Drizzle ORM via `pg`/node-postgres (works against both local Docker Postgres and Neon's pooled endpoint) · Vitest (unit/integration) · Playwright (E2E) · `next-intl` (i18n).
 
 ## Global Constraints
 
 These apply to **every task** in this and all later plans:
 
-- **Runtime:** Node.js ≥ 20. Next.js 15, React 19.
+- **Runtime:** Node.js ≥ 20. Next.js 16, React 19.
 - **Language:** TypeScript, `strict: true`. No `any` in committed code.
 - **Auth:** Clerk is the identity source. Roles are `player | creator | admin | merchant`. Every Server Action and Route Handler re-checks role + ownership server-side; the client is never trusted for authz.
 - **Database:** Neon Postgres with the **PostGIS** extension. All DB access via the shared `src/server/db` Drizzle layer. Geometry uses `geography(...,4326)` (introduced in later plans).
@@ -102,8 +102,8 @@ Expected: project files created under `veil-web/` and `src/`. If prompted to pro
 Run:
 
 ```bash
-npm install @clerk/nextjs@^6 drizzle-orm @neondatabase/serverless next-intl zod
-npm install -D drizzle-kit vitest @vitejs/plugin-react vite-tsconfig-paths @playwright/test dotenv tsx
+npm install @clerk/nextjs@^6 drizzle-orm pg next-intl zod
+npm install -D drizzle-kit vitest @vitejs/plugin-react vite-tsconfig-paths @playwright/test dotenv tsx @types/pg
 npx playwright install chromium
 ```
 
@@ -284,7 +284,7 @@ Wire Drizzle to Postgres, enable PostGIS, and prove geospatial SQL runs — agai
 
 **Interfaces:**
 - Consumes: `env.DATABASE_URL` from Task 1.
-- Produces: `db` (Drizzle client) and `pool` (`Pool`) exported from `@/server/db/client`; a Dockerized test DB on `localhost:5433` with PostGIS enabled.
+- Produces: `db` (Drizzle client) and `pool` (node-postgres `Pool`) exported from `@/server/db/client`; a Dockerized test DB on `localhost:5433` with PostGIS enabled.
 
 - [ ] **Step 1: Define the test database container**
 
@@ -318,20 +318,13 @@ DATABASE_URL="postgresql://veil:veil@localhost:5433/veil_test?sslmode=disable"
 Create `src/server/db/client.ts`:
 
 ```ts
-import { Pool } from "@neondatabase/serverless";
-import { drizzle } from "drizzle-orm/neon-serverless";
-import ws from "ws";
-import { neonConfig } from "@neondatabase/serverless";
+import { Pool } from "pg";
+import { drizzle } from "drizzle-orm/node-postgres";
 import * as schema from "./schema";
 import { requireEnv } from "@/env";
 
-// Neon's serverless driver needs a WebSocket impl in Node.
-neonConfig.webSocketConstructor = ws;
-// Allow plain Postgres (Docker) in tests where there's no Neon proxy.
-if (process.env.NODE_ENV !== "production") {
-  neonConfig.poolQueryViaFetch = false;
-}
-
+// node-postgres works against local Docker Postgres (tests) and Neon's
+// pooled endpoint (production) with a standard connection string.
 export const pool = new Pool({ connectionString: requireEnv("DATABASE_URL") });
 export const db = drizzle(pool, { schema });
 ```
@@ -482,7 +475,7 @@ export const auditLog = pgTable("audit_log", {
 Create `src/server/db/migrate.ts`:
 
 ```ts
-import { migrate } from "drizzle-orm/neon-serverless/migrator";
+import { migrate } from "drizzle-orm/node-postgres/migrator";
 import { db, pool } from "./client";
 
 export async function runMigrations(): Promise<void> {

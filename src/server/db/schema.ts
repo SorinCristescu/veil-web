@@ -1,4 +1,4 @@
-import { pgTable, uuid, text, jsonb, timestamp, check, boolean, integer, unique } from "drizzle-orm/pg-core";
+import { pgTable, uuid, text, jsonb, timestamp, check, boolean, integer, unique, doublePrecision, customType, index } from "drizzle-orm/pg-core";
 import { sql } from "drizzle-orm";
 
 export const users = pgTable(
@@ -83,4 +83,34 @@ export const gameVersions = pgTable(
     ),
     unique("game_versions_game_number_unique").on(t.gameId, t.versionNumber),
   ],
+);
+
+// PostGIS geography(Point,4326). We only use this column for DDL + spatial SQL;
+// reads go through the plain lat/lng columns, so no driver-side parsing is needed.
+const geographyPoint = customType<{ data: string }>({
+  dataType() {
+    return "geography(Point,4326)";
+  },
+});
+
+export const steps = pgTable(
+  "steps",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    versionId: uuid("version_id")
+      .notNull()
+      .references(() => gameVersions.id),
+    orderIndex: integer("order_index").notNull(),
+    narrative: text("narrative"),
+    geofenceLat: doublePrecision("geofence_lat"),
+    geofenceLng: doublePrecision("geofence_lng"),
+    geofenceRadiusM: integer("geofence_radius_m"),
+    geofenceCenter: geographyPoint("geofence_center").generatedAlwaysAs(
+      sql`ST_SetSRID(ST_MakePoint(geofence_lng, geofence_lat),4326)::geography`,
+    ),
+    answerSpec: jsonb("answer_spec").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("steps_geofence_center_gix").using("gist", t.geofenceCenter)],
 );

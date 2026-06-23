@@ -4,7 +4,7 @@ import { games, gameVersions } from "@/server/db/schema";
 import { ForbiddenError } from "@/server/auth/roles";
 import { NotFoundError, ConflictError } from "./errors";
 
-type DbOrTx = Pick<typeof db, "select" | "insert" | "update" | "delete" | "transaction">;
+export type DbOrTx = Pick<typeof db, "select" | "insert" | "update" | "delete" | "transaction">;
 
 export interface OwnedGame {
   id: string;

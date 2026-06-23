@@ -178,3 +178,32 @@ export const gamePricing = pgTable(
   },
   (t) => [check("game_pricing_price_nonneg_check", sql`${t.priceCents} >= 0`)],
 );
+
+export const bundles = pgTable(
+  "bundles",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    creatorClerkId: text("creator_clerk_id").notNull(),
+    title: text("title").notNull(),
+    priceCents: integer("price_cents").notNull(),
+    currency: text("currency").notNull().default("EUR"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [check("bundles_price_nonneg_check", sql`${t.priceCents} >= 0`)],
+);
+
+export const bundleItems = pgTable(
+  "bundle_items",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    bundleId: uuid("bundle_id")
+      .notNull()
+      .references(() => bundles.id),
+    gameId: uuid("game_id")
+      .notNull()
+      .references(() => games.id),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [unique("bundle_items_bundle_game_unique").on(t.bundleId, t.gameId)],
+);

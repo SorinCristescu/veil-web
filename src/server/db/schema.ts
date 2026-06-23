@@ -1,4 +1,4 @@
-import { pgTable, uuid, text, jsonb, timestamp, check } from "drizzle-orm/pg-core";
+import { pgTable, uuid, text, jsonb, timestamp, check, boolean, integer, unique } from "drizzle-orm/pg-core";
 import { sql } from "drizzle-orm";
 
 export const users = pgTable(
@@ -26,3 +26,61 @@ export const auditLog = pgTable("audit_log", {
   metadata: jsonb("metadata"),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
+
+export const cities = pgTable("cities", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  name: text("name").notNull(),
+  country: text("country").notNull(),
+  enabled: boolean("enabled").notNull().default(false),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+export const games = pgTable(
+  "games",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    creatorClerkId: text("creator_clerk_id").notNull(),
+    cityId: uuid("city_id")
+      .notNull()
+      .references(() => cities.id),
+    title: text("title").notNull(),
+    synopsis: text("synopsis"),
+    theme: text("theme"),
+    difficulty: text("difficulty"),
+    languageTags: text("language_tags").array().notNull().default(["en"]),
+    durationMinutes: integer("duration_minutes"),
+    usesAr: boolean("uses_ar").notNull().default(false),
+    safetyNotes: text("safety_notes"),
+    accessibilityNotes: text("accessibility_notes"),
+    status: text("status").notNull().default("draft"),
+    currentVersionId: uuid("current_version_id"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    check(
+      "games_status_check",
+      sql`${t.status} IN ('draft','in_review','changes_requested','approved','published','unpublished')`,
+    ),
+  ],
+);
+
+export const gameVersions = pgTable(
+  "game_versions",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    gameId: uuid("game_id")
+      .notNull()
+      .references(() => games.id),
+    versionNumber: integer("version_number").notNull(),
+    state: text("state").notNull().default("draft"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    check(
+      "game_versions_state_check",
+      sql`${t.state} IN ('draft','in_review','changes_requested','approved','published')`,
+    ),
+    unique("game_versions_game_number_unique").on(t.gameId, t.versionNumber),
+  ],
+);

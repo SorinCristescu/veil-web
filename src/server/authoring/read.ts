@@ -1,4 +1,4 @@
-import { eq, asc } from "drizzle-orm";
+import { eq, asc, inArray } from "drizzle-orm";
 import { db } from "@/server/db/client";
 import { games, gameVersions, steps, stepHints } from "@/server/db/schema";
 import { assertOwnsGame } from "./ownership";
@@ -34,7 +34,7 @@ export async function getGameForCreator(gameId: string, creatorClerkId: string):
   const stepRows = await db.select().from(steps).where(eq(steps.versionId, v.id)).orderBy(asc(steps.orderIndex));
   const stepIds = stepRows.map((s) => s.id);
   const hintRows = stepIds.length
-    ? await db.select().from(stepHints).orderBy(asc(stepHints.orderIndex))
+    ? await db.select().from(stepHints).where(inArray(stepHints.stepId, stepIds)).orderBy(asc(stepHints.orderIndex))
     : [];
   const hintsByStep = new Map<string, GameDetail["steps"][number]["hints"]>();
   for (const h of hintRows) {

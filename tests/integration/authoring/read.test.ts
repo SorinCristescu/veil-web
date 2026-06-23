@@ -38,6 +38,7 @@ describe("getGameForCreator", () => {
     expect(detail.steps[0].geofence).toEqual({ lat: 45.79, lng: 24.15, radiusM: 25 });
     expect(detail.steps[1].geofence).toBeNull();
     expect(detail.steps[0].hints.map((h) => h.orderIndex)).toEqual([0, 1]);
+    expect(detail.steps[1].hints).toHaveLength(0);
   });
 
   it("refuses a non-owner", async () => {

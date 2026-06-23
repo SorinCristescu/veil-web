@@ -1185,7 +1185,7 @@ export async function getGameForCreator(gameId: string, creatorClerkId: string):
 }
 ```
 
-> Note: this issues three queries (steps, then hints filtered in app code). That's fine for a single game's step count. If a later plan needs it, swap the hint fetch for an `inArray(stepHints.stepId, stepIds)` filter — but don't add that complexity until a test demands it (YAGNI).
+> Note: this issues three queries (game/version, steps, then hints). The hint fetch is scoped to this game's step ids with `inArray(stepHints.stepId, stepIds)` — never fetch the whole `step_hints` table and filter in app code, even early (a full-table scan on a core read path is a latent correctness/scale risk). The app-side `stepIds.includes` check stays as defensive belt-and-suspenders.
 
 - [ ] **Step 4: Run the test to verify it passes**
 

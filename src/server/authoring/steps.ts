@@ -126,7 +126,8 @@ export async function reorderSteps(
     const existingIds = new Set(existing.map((s) => s.id));
     const sameSize = existingIds.size === orderedStepIds.length;
     const sameMembers = orderedStepIds.every((id) => existingIds.has(id));
-    if (!sameSize || !sameMembers) {
+    const noDuplicates = new Set(orderedStepIds).size === orderedStepIds.length;
+    if (!sameSize || !sameMembers || !noDuplicates) {
       throw new ConflictError("orderedStepIds must be exactly the version's steps");
     }
     // Two-phase to dodge any future unique(version,order) constraint: offset, then set.

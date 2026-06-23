@@ -30,6 +30,13 @@ describe("reorderSteps", () => {
     expect(ordered.map((s) => s.id)).toEqual([b.stepId, a.stepId]);
     await expect(reorderSteps(gameId, CREATOR, [a.stepId])).rejects.toBeInstanceOf(ConflictError);
   });
+
+  it("rejects duplicate ids in orderedStepIds", async () => {
+    const { gameId } = await createGame({ creatorClerkId: CREATOR, cityId, title: "Reorder Dup" });
+    const a = await addStep(gameId, CREATOR, { answerSpec: { type: "photo" } });
+    const b = await addStep(gameId, CREATOR, { answerSpec: { type: "photo" } });
+    await expect(reorderSteps(gameId, CREATOR, [a.stepId, a.stepId])).rejects.toBeInstanceOf(ConflictError);
+  });
 });
 
 describe("hints", () => {

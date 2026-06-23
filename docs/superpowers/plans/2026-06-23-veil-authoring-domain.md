@@ -1211,6 +1211,8 @@ git commit -m "feat(authoring): aggregate getGameForCreator read for the editor"
 - **The Mapbox GL JS authoring UI** (route-group pages, map editor, forms) consuming these services → **Plan 3** (designed with the visual companion).
 - **Automated validation** (walkability, geofence overlap, answer-completeness) → the **Validation** plan; it will query the `geofence_center` GiST column added here.
 - **Polygon geofences** — this plan ships point+radius; polygon support is an additive column later if product needs it.
+- **Clearing optional fields** — the patch contracts (`updateGameMeta`/`updateStep`) treat an omitted field as "no change" (Drizzle drops `undefined`), so there is no way to *null out* a geofence, narrative, or synopsis once set. **Plan 3 (editor UI)** will need this: change the affected patch props to accept `| null` (distinguishing "absent" from "set to null") and have the services write `null` explicitly for that sentinel.
+- **Empty-patch robustness** — an `update*` call with an empty patch currently reaches Drizzle's `.set({})` and throws "No values to set" (it errors safely; it does not corrupt). A shared `hasDefinedKeys(patch)` early-return across `updateGameMeta`/`updateStep`/`updateHint` should be added (Plan 2b cleanup) to make empty patches a no-op and avoid a phantom audit attempt.
 
 ---
 

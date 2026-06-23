@@ -43,6 +43,13 @@
       "when": 1782182963768,
       "tag": "0005_blushing_mole_man",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1782185976364,
+      "tag": "0006_yielding_shinobi_shaw",
+      "breakpoints": true
     }
   ]
 }

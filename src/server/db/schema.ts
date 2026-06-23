@@ -125,3 +125,23 @@ export const stepHints = pgTable("step_hints", {
   timePenaltySeconds: integer("time_penalty_seconds").notNull().default(0),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
+
+export const mediaAssets = pgTable(
+  "media_assets",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    ownerClerkId: text("owner_clerk_id").notNull(),
+    r2Key: text("r2_key").notNull().unique(),
+    kind: text("kind").notNull(),
+    contentType: text("content_type").notNull(),
+    altText: text("alt_text"),
+    captions: text("captions"),
+    sizeBytes: integer("size_bytes"),
+    status: text("status").notNull().default("pending"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    check("media_assets_kind_check", sql`${t.kind} IN ('image','audio')`),
+    check("media_assets_status_check", sql`${t.status} IN ('pending','ready')`),
+  ],
+);

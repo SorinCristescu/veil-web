@@ -161,3 +161,20 @@ export const stepMedia = pgTable(
   },
   (t) => [unique("step_media_step_asset_unique").on(t.stepId, t.mediaAssetId)],
 );
+
+export const gamePricing = pgTable(
+  "game_pricing",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    gameId: uuid("game_id")
+      .notNull()
+      .unique()
+      .references(() => games.id),
+    priceCents: integer("price_cents").notNull(),
+    currency: text("currency").notNull().default("EUR"),
+    platformCommissionBps: integer("platform_commission_bps").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [check("game_pricing_price_nonneg_check", sql`${t.priceCents} >= 0`)],
+);

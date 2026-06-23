@@ -57,6 +57,13 @@
       "when": 1782187046501,
       "tag": "0007_glossy_ink",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1782187408248,
+      "tag": "0008_adorable_captain_britain",
+      "breakpoints": true
     }
   ]
 }

@@ -26,13 +26,14 @@ describe("DB constraints", () => {
   });
 
   it("rejects a user insert with an invalid role", async () => {
-    await expect(
+    await expectDbError(
       // Cast through unknown to satisfy TS strict — we intentionally pass an invalid value.
       db.insert(users).values({
         clerkId: `user_bad_role_${Date.now()}`,
         role: "superadmin" as unknown as "player",
       }),
-    ).rejects.toThrow();
+      /users_role_check|violates check constraint|check constraint/i,
+    );
   });
 
   it("rejects UPDATE on audit_log", async () => {

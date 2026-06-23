@@ -50,6 +50,13 @@
       "when": 1782185976364,
       "tag": "0006_yielding_shinobi_shaw",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1782187046501,
+      "tag": "0007_glossy_ink",
+      "breakpoints": true
     }
   ]
 }

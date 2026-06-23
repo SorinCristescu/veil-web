@@ -145,3 +145,19 @@ export const mediaAssets = pgTable(
     check("media_assets_status_check", sql`${t.status} IN ('pending','ready')`),
   ],
 );
+
+export const stepMedia = pgTable(
+  "step_media",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    stepId: uuid("step_id")
+      .notNull()
+      .references(() => steps.id),
+    mediaAssetId: uuid("media_asset_id")
+      .notNull()
+      .references(() => mediaAssets.id),
+    orderIndex: integer("order_index").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [unique("step_media_step_asset_unique").on(t.stepId, t.mediaAssetId)],
+);

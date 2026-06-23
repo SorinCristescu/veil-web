@@ -3,7 +3,7 @@ import { db } from "@/server/db/client";
 import { steps, gameVersions } from "@/server/db/schema";
 import { recordAudit } from "@/server/audit/audit";
 import { loadEditableDraft, type DbOrTx } from "./ownership";
-import { NotFoundError } from "./errors";
+import { NotFoundError, ConflictError } from "./errors";
 import { parseAnswerSpec } from "./answer-spec";
 
 interface Geofence {
@@ -52,7 +52,7 @@ export async function addStep(
 }
 
 /** Loads the step's game + version, asserting ownership and draft-state. */
-async function assertEditableStep(stepId: string, creatorClerkId: string, tx: DbOrTx) {
+export async function assertEditableStep(stepId: string, creatorClerkId: string, tx: DbOrTx) {
   const [s] = await tx
     .select({ id: steps.id, versionId: steps.versionId, gameId: gameVersions.gameId })
     .from(steps)
@@ -110,6 +110,35 @@ export async function removeStep(stepId: string, creatorClerkId: string): Promis
       .where(and(eq(steps.versionId, s.versionId), gt(steps.orderIndex, removed.orderIndex)));
     await recordAudit(
       { actorClerkId: creatorClerkId, action: "step.removed", entityType: "step", entityId: stepId },
+      tx,
+    );
+  });
+}
+
+export async function reorderSteps(
+  gameId: string,
+  creatorClerkId: string,
+  orderedStepIds: string[],
+): Promise<void> {
+  await db.transaction(async (tx) => {
+    const { versionId } = await loadEditableDraft(gameId, creatorClerkId, tx);
+    const existing = await tx.select({ id: steps.id }).from(steps).where(eq(steps.versionId, versionId));
+    const existingIds = new Set(existing.map((s) => s.id));
+    const sameSize = existingIds.size === orderedStepIds.length;
+    const sameMembers = orderedStepIds.every((id) => existingIds.has(id));
+    if (!sameSize || !sameMembers) {
+      throw new ConflictError("orderedStepIds must be exactly the version's steps");
+    }
+    // Two-phase to dodge any future unique(version,order) constraint: offset, then set.
+    await tx
+      .update(steps)
+      .set({ orderIndex: sql`${steps.orderIndex} + 1000` })
+      .where(eq(steps.versionId, versionId));
+    for (let i = 0; i < orderedStepIds.length; i++) {
+      await tx.update(steps).set({ orderIndex: i }).where(eq(steps.id, orderedStepIds[i]));
+    }
+    await recordAudit(
+      { actorClerkId: creatorClerkId, action: "steps.reordered", entityType: "game_version", entityId: versionId },
       tx,
     );
   });

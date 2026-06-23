@@ -114,3 +114,14 @@ export const steps = pgTable(
   },
   (t) => [index("steps_geofence_center_gix").using("gist", t.geofenceCenter)],
 );
+
+export const stepHints = pgTable("step_hints", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  stepId: uuid("step_id")
+    .notNull()
+    .references(() => steps.id),
+  orderIndex: integer("order_index").notNull(),
+  text: text("text").notNull(),
+  timePenaltySeconds: integer("time_penalty_seconds").notNull().default(0),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+});

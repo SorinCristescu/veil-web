@@ -130,7 +130,8 @@ no code path from a public page to a spoiler field.
 
 ## 6. The gate & CTA
 
-1. **Middleware** (`src/middleware.ts`): add `"/checkout(.*)"` to the `isProtected` matcher.
+1. **Proxy** (`src/proxy.ts`, Next 16's renamed middleware convention): add `"/checkout(.*)"`
+   to the `isProtected` matcher.
 2. **CTA** on `/games/[id]`: a plain link to `/checkout/[gameId]`. No client-side auth check —
    the middleware is the boundary.
 3. **Signed-out flow:** middleware `auth.protect()` → redirect to
@@ -194,7 +195,7 @@ content (title, synopsis, notes) is rendered as stored.
 ## 10. Files created / modified
 
 **Modified**
-- `src/middleware.ts` — add `"/checkout(.*)"` to `isProtected`.
+- `src/proxy.ts` (Next 16's renamed middleware file) — add `"/checkout(.*)"` to `isProtected`.
 
 **Created**
 - `src/server/catalog/read.ts` — public read functions.

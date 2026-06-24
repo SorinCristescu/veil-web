@@ -33,7 +33,6 @@ export async function listPublishedGames(opts?: { cityId?: string }): Promise<Ga
       currentVersionId: games.currentVersionId,
       priceCents: gamePricing.priceCents,
       currency: gamePricing.currency,
-      createdAt: games.createdAt,
     })
     .from(games)
     .leftJoin(cities, eq(games.cityId, cities.id))

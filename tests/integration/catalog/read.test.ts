@@ -98,6 +98,9 @@ describe("getPublishedGame", () => {
     expect(detail!.stepCount).toBe(1);
     expect(detail!.languageTags).toEqual(["en"]);
     expect(detail).not.toHaveProperty("steps");
+    expect(detail).not.toHaveProperty("narrative");
+    expect(detail).not.toHaveProperty("answerSpec");
+    expect(detail).not.toHaveProperty("hints");
   });
 
   it("returns null for a draft (unpublished) game", async () => {

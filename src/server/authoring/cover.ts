@@ -12,7 +12,7 @@ export async function setGameCover(gameId: string, assetId: string, creatorClerk
     await assertOwnsGame(gameId, creatorClerkId, tx);
 
     const [asset] = await tx
-      .select({ id: mediaAssets.id, ownerClerkId: mediaAssets.ownerClerkId, kind: mediaAssets.kind })
+      .select({ id: mediaAssets.id, ownerClerkId: mediaAssets.ownerClerkId })
       .from(mediaAssets)
       .where(eq(mediaAssets.id, assetId));
     if (!asset) throw new NotFoundError("media_asset", assetId);

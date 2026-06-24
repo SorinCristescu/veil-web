@@ -30,7 +30,7 @@ describe("setGameCover", () => {
 
   it("rejects a non-owner of the game", async () => {
     const { gameId } = await createGame({ creatorClerkId: CREATOR, cityId, title: "Guard Game" });
-    const media = await createMediaUpload({ ownerClerkId: CREATOR, kind: "image", contentType: "image/png", altText: "a" });
+    const media = await createMediaUpload({ ownerClerkId: "user_intruder", kind: "image", contentType: "image/png", altText: "a" });
     await expect(setGameCover(gameId, media.assetId, "user_intruder")).rejects.toBeInstanceOf(ForbiddenError);
   });
 

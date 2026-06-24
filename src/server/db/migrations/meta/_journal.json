@@ -71,6 +71,13 @@
       "when": 1782188431752,
       "tag": "0009_eminent_arclight",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1782317518653,
+      "tag": "0010_perpetual_blue_shield",
+      "breakpoints": true
     }
   ]
 }

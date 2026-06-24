@@ -54,6 +54,7 @@ export const games = pgTable(
     accessibilityNotes: text("accessibility_notes"),
     status: text("status").notNull().default("draft"),
     currentVersionId: uuid("current_version_id"),
+    coverMediaAssetId: uuid("cover_media_asset_id").references(() => mediaAssets.id),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
   },

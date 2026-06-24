@@ -1,0 +1,2 @@
+ALTER TABLE "games" ADD COLUMN "cover_media_asset_id" uuid;--> statement-breakpoint
+ALTER TABLE "games" ADD CONSTRAINT "games_cover_media_asset_id_media_assets_id_fk" FOREIGN KEY ("cover_media_asset_id") REFERENCES "public"."media_assets"("id") ON DELETE no action ON UPDATE no action;

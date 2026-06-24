@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { useT } from "@/components/language-provider";
 import { formatPrice, type PublicGameDetail } from "@/lib/catalog";
@@ -13,6 +14,18 @@ export function GameDetailView({ game }: { game: PublicGameDetail }) {
 
   return (
     <section className="wrap cat-detail">
+      {game.coverImageUrl ? (
+        <div className="cat-detail-cover">
+          <Image
+            src={game.coverImageUrl}
+            alt={game.coverAlt ?? game.title}
+            fill
+            sizes="(max-width: 820px) 100vw, 820px"
+            className="cat-detail-cover-img"
+            priority
+          />
+        </div>
+      ) : null}
       {game.cityName ? <span className="cat-city">{game.cityName}</span> : null}
       <h1>{game.title}</h1>
       {game.synopsis ? <p className="cat-synopsis">{game.synopsis}</p> : null}

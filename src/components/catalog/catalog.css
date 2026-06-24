@@ -79,6 +79,9 @@
   font-size: 0.95rem;
   flex: 1;
 }
+.veil-landing .cat-card .cat-card-spacer {
+  flex: 1;
+}
 .veil-landing .cat-meta {
   display: flex;
   flex-wrap: wrap;

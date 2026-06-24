@@ -11,12 +11,10 @@ export function GameCard({ game }: { game: GameCardData }) {
     <Link href={`/games/${game.id}`} className="cat-card">
       {game.cityName ? <span className="cat-city">{game.cityName}</span> : null}
       <h3>{game.title}</h3>
-      {game.synopsis ? <p>{game.synopsis}</p> : <p />}
+      {game.synopsis ? <p>{game.synopsis}</p> : <span className="cat-card-spacer" />}
       <div className="cat-meta">
         {game.difficulty ? <span>{game.difficulty}</span> : null}
-        {game.durationMinutes ? (
-          <span>{t({ en: `${game.durationMinutes} min`, ro: `${game.durationMinutes} min` })}</span>
-        ) : null}
+        {game.durationMinutes ? <span>{`${game.durationMinutes} min`}</span> : null}
         <span>{t({ en: `${game.stepCount} stops`, ro: `${game.stepCount} opriri` })}</span>
         {game.usesAr ? <span>{t({ en: "AR", ro: "AR" })}</span> : null}
       </div>

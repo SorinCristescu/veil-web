@@ -4,6 +4,7 @@ import { getCurrentUser } from "@/server/auth/roles";
 import { updateStep, type UpdateStepPatch } from "@/server/authoring/steps";
 import { createMediaUpload, confirmMediaUpload } from "@/server/media/media";
 import { setGameCover } from "@/server/authoring/cover";
+import { assertOwnsGame } from "@/server/authoring/ownership";
 
 export type SaveStepResult = { ok: true } | { ok: false; error: string };
 
@@ -38,6 +39,7 @@ export async function requestCoverUpload(
     if (!user) return { ok: false, error: "Not signed in" };
     if (!COVER_TYPES.includes(input.contentType)) return { ok: false, error: "Use a JPEG, PNG, or WebP image" };
     if (!input.altText.trim()) return { ok: false, error: "Alt text is required" };
+    await assertOwnsGame(gameId, user.clerkId);
     const { assetId, uploadUrl } = await createMediaUpload({
       ownerClerkId: user.clerkId,
       kind: "image",

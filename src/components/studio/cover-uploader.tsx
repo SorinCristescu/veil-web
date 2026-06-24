@@ -12,6 +12,9 @@ export function CoverUploader({ gameId, initialUrl }: { gameId: string; initialU
   const [preview, setPreview] = React.useState<string | null>(initialUrl);
   const [busy, setBusy] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
+  const objectUrlRef = React.useRef<string | null>(null);
+
+  React.useEffect(() => () => { if (objectUrlRef.current) URL.revokeObjectURL(objectUrlRef.current); }, []);
 
   async function onFile(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
@@ -42,7 +45,10 @@ export function CoverUploader({ gameId, initialUrl }: { gameId: string; initialU
         setError(done.error);
         return;
       }
-      setPreview(URL.createObjectURL(file));
+      if (objectUrlRef.current) URL.revokeObjectURL(objectUrlRef.current);
+      const url = URL.createObjectURL(file);
+      objectUrlRef.current = url;
+      setPreview(url);
     } finally {
       setBusy(false);
     }

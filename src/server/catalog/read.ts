@@ -1,7 +1,18 @@
 import { eq, and, asc, count, inArray } from "drizzle-orm";
 import { db } from "@/server/db/client";
-import { games, steps, cities, gamePricing } from "@/server/db/schema";
+import { games, steps, cities, gamePricing, mediaAssets } from "@/server/db/schema";
 import type { GameCard, PublicGameDetail } from "@/lib/catalog";
+import { publicMediaUrl } from "@/server/media/public-url";
+
+/** Build cover fields from a joined media asset; only "ready" assets are exposed publicly. */
+function coverFields(
+  r2Key: string | null,
+  altText: string | null,
+  status: string | null,
+): { coverImageUrl: string | null; coverAlt: string | null } {
+  if (status !== "ready" || !r2Key) return { coverImageUrl: null, coverAlt: null };
+  return { coverImageUrl: publicMediaUrl(r2Key), coverAlt: altText };
+}
 
 /** Map a 0/positive step count for each currentVersionId in one grouped query. */
 async function stepCountsByVersion(versionIds: Array<string | null>): Promise<Map<string, number>> {
@@ -33,10 +44,14 @@ export async function listPublishedGames(opts?: { cityId?: string }): Promise<Ga
       currentVersionId: games.currentVersionId,
       priceCents: gamePricing.priceCents,
       currency: gamePricing.currency,
+      coverKey: mediaAssets.r2Key,
+      coverAlt: mediaAssets.altText,
+      coverStatus: mediaAssets.status,
     })
     .from(games)
     .leftJoin(cities, eq(games.cityId, cities.id))
     .leftJoin(gamePricing, eq(gamePricing.gameId, games.id))
+    .leftJoin(mediaAssets, eq(mediaAssets.id, games.coverMediaAssetId))
     .where(where)
     .orderBy(asc(games.createdAt));
 
@@ -53,6 +68,7 @@ export async function listPublishedGames(opts?: { cityId?: string }): Promise<Ga
     usesAr: r.usesAr,
     price: r.priceCents !== null ? { cents: r.priceCents, currency: r.currency ?? "EUR" } : null,
     stepCount: r.currentVersionId ? counts.get(r.currentVersionId) ?? 0 : 0,
+    ...coverFields(r.coverKey, r.coverAlt, r.coverStatus),
   }));
 }
 
@@ -74,10 +90,14 @@ export async function getPublishedGame(id: string): Promise<PublicGameDetail | n
       currentVersionId: games.currentVersionId,
       priceCents: gamePricing.priceCents,
       currency: gamePricing.currency,
+      coverKey: mediaAssets.r2Key,
+      coverAlt: mediaAssets.altText,
+      coverStatus: mediaAssets.status,
     })
     .from(games)
     .leftJoin(cities, eq(games.cityId, cities.id))
     .leftJoin(gamePricing, eq(gamePricing.gameId, games.id))
+    .leftJoin(mediaAssets, eq(mediaAssets.id, games.coverMediaAssetId))
     .where(and(eq(games.id, id), eq(games.status, "published")));
 
   if (!r) return null;
@@ -99,6 +119,7 @@ export async function getPublishedGame(id: string): Promise<PublicGameDetail | n
     languageTags: r.languageTags,
     price: r.priceCents !== null ? { cents: r.priceCents, currency: r.currency ?? "EUR" } : null,
     stepCount: r.currentVersionId ? counts.get(r.currentVersionId) ?? 0 : 0,
+    ...coverFields(r.coverKey, r.coverAlt, r.coverStatus),
   };
 }
 

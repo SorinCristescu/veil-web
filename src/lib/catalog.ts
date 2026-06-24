@@ -18,6 +18,8 @@ export interface GameCard {
   usesAr: boolean;
   price: GamePrice | null;
   stepCount: number;
+  coverImageUrl: string | null;
+  coverAlt: string | null;
 }
 
 export interface PublicGameDetail extends GameCard {

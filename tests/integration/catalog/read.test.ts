@@ -6,6 +6,8 @@ import { cities, games } from "@/server/db/schema";
 import { createGame } from "@/server/authoring/games";
 import { addStep } from "@/server/authoring/steps";
 import { setPricing } from "@/server/authoring/pricing";
+import { createMediaUpload, confirmMediaUpload } from "@/server/media/media";
+import { setGameCover } from "@/server/authoring/cover";
 import {
   listPublishedGames,
   getPublishedGame,
@@ -119,5 +121,45 @@ describe("listCitiesWithPublishedGames", () => {
     await publish(g.gameId);
     const list = await listCitiesWithPublishedGames();
     expect(list.find((c) => c.id === cityId)?.name).toBe(cityName);
+  });
+});
+
+describe("cover images", () => {
+  it("returns coverImageUrl + coverAlt for a READY cover asset", async () => {
+    const g = await createGame({ creatorClerkId: CREATOR, cityId, title: "Cover Ready" });
+    await addStep(g.gameId, CREATOR, { answerSpec: { type: "photo" } });
+    const media = await createMediaUpload({ ownerClerkId: CREATOR, kind: "image", contentType: "image/jpeg", altText: "A gate" });
+    await confirmMediaUpload(media.assetId, CREATOR);
+    await setGameCover(g.gameId, media.assetId, CREATOR);
+    await publish(g.gameId);
+
+    const detail = await getPublishedGame(g.gameId);
+    expect(detail!.coverImageUrl).toBe(`https://cdn.test/${media.key}`);
+    expect(detail!.coverAlt).toBe("A gate");
+
+    const card = (await listPublishedGames()).find((r) => r.id === g.gameId)!;
+    expect(card.coverImageUrl).toBe(`https://cdn.test/${media.key}`);
+    expect(card.coverAlt).toBe("A gate");
+  });
+
+  it("returns null cover when the asset is still PENDING (not confirmed)", async () => {
+    const g = await createGame({ creatorClerkId: CREATOR, cityId, title: "Cover Pending" });
+    await addStep(g.gameId, CREATOR, { answerSpec: { type: "photo" } });
+    const media = await createMediaUpload({ ownerClerkId: CREATOR, kind: "image", contentType: "image/jpeg", altText: "x" });
+    await setGameCover(g.gameId, media.assetId, CREATOR); // not confirmed -> status 'pending'
+    await publish(g.gameId);
+
+    const detail = await getPublishedGame(g.gameId);
+    expect(detail!.coverImageUrl).toBeNull();
+    expect(detail!.coverAlt).toBeNull();
+  });
+
+  it("returns null cover when no cover is set", async () => {
+    const g = await createGame({ creatorClerkId: CREATOR, cityId, title: "No Cover" });
+    await addStep(g.gameId, CREATOR, { answerSpec: { type: "photo" } });
+    await publish(g.gameId);
+    const detail = await getPublishedGame(g.gameId);
+    expect(detail!.coverImageUrl).toBeNull();
+    expect(detail!.coverAlt).toBeNull();
   });
 });

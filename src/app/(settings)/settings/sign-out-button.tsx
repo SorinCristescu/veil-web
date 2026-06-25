@@ -8,7 +8,7 @@ export function SignOutButton() {
   const { signOut } = useClerk();
   return (
     <Button variant="outline" onClick={() => signOut({ redirectUrl: "/" })}>
-      <LogOut className="size-4" />
+      <LogOut className="size-4" aria-hidden="true" />
       Sign out
     </Button>
   );

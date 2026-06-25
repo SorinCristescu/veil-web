@@ -72,6 +72,7 @@ export function AppSidebar({
               <SidebarLink
                 key={w.key}
                 onClick={close}
+                active={isActive}
                 className={cn("rounded-lg px-2 transition-colors", isActive ? activeRow : inactiveRow)}
                 link={{ label: w.label, href: w.href, icon: <Icon className="size-5 shrink-0" /> }}
               />
@@ -84,6 +85,7 @@ export function AppSidebar({
         href="/settings"
         onClick={close}
         aria-label="Settings"
+        aria-current={settingsActive ? "page" : undefined}
         title={email ?? undefined}
         className={cn(
           "flex items-center gap-2 rounded-lg px-2 py-2 transition-colors",

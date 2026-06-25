@@ -116,16 +116,20 @@ export function SidebarLink({
   link,
   className,
   onClick,
+  active,
 }: {
   link: { label: string; href: string; icon: ReactNode };
   className?: string;
   onClick?: () => void;
+  active?: boolean;
 }) {
   const { open, animate } = useSidebar();
   return (
     <Link
       href={link.href}
       onClick={onClick}
+      aria-label={link.label}
+      aria-current={active ? "page" : undefined}
       className={cn("group/sidebar flex items-center gap-2 py-2", className)}
     >
       {link.icon}

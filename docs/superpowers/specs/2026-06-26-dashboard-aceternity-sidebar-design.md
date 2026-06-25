@@ -40,7 +40,7 @@ via `motion/react`, the local `cn` util):
 - `useSidebar()` — hook; throws if used outside the provider.
 - `Sidebar` — convenience wrapper that mounts `SidebarProvider`.
 - `SidebarBody` — renders `DesktopSidebar` and `MobileSidebar`.
-- `DesktopSidebar` — `motion.div`, `hidden md:flex`, width animates `60px ↔ 300px` on
+- `DesktopSidebar` — `motion.div`, `hidden md:flex`, width animates `68px ↔ 300px` on
   `onMouseEnter` / `onMouseLeave` (sets `open`). Standard Aceternity easing/transition.
 - `MobileSidebar` — slide-in overlay panel driven by `AnimatePresence`, controlled by the
   shared `open` state. Does **not** render its own top bar (see Mobile behavior below).

@@ -6,10 +6,10 @@ import "@/components/catalog/catalog.css";
 
 export default function CatalogLayout({ children }: { children: ReactNode }) {
   return (
-    <>
+    <div className="cat-route">
       <SiteHeader />
       <div className="veil-landing cat-page">{children}</div>
       <SiteFooter />
-    </>
+    </div>
   );
 }

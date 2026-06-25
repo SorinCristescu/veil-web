@@ -7,25 +7,41 @@ import { Menu } from "lucide-react";
 import { SignedIn, SignedOut } from "@clerk/nextjs";
 import { Logo } from "@/components/logo";
 import { LanguageToggle } from "@/components/language-toggle";
+import { useT } from "@/components/language-provider";
 import { Button } from "@/components/ui/button";
-import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
+import {
+  Sheet,
+  SheetContent,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+} from "@/components/ui/sheet";
 import { cn } from "@/lib/utils";
 
 const NAV_LINKS = [
-  { label: "Cities", href: "/cities" },
-  { label: "Games", href: "/games" },
-  { label: "How it plays", href: "/#how-it-plays" },
-  { label: "Create", href: "/studio" },
-  { label: "Competitions", href: "/competitions" },
+  { label: { en: "How it plays", ro: "Cum se joacă" }, href: "/how-it-plays" },
+  { label: { en: "Games", ro: "Jocuri" }, href: "/games" },
+  { label: { en: "Competitions", ro: "Competiții" }, href: "/competitions" },
+  { label: { en: "Leaderboards", ro: "Clasamente" }, href: "/leaderboards" },
+  { label: { en: "City guide", ro: "Ghidul orașului" }, href: "/city-guide" },
+  {
+    label: { en: "Merchant Portal", ro: "Portal comercianți" },
+    href: "/merchant",
+  },
+  { label: { en: "Become creator", ro: "Devino creator" }, href: "/studio" },
 ];
 
 // Bordered, link-styled control. `border-current` keeps the border the same
 // colour as the label (muted by default, primary on hover).
+// `border-current` makes the border follow the label colour. Light theme uses a
+// neutral gray (the default `--muted-foreground` is a lavender slate that reads
+// purple on the gold bg); dark theme keeps the muted token.
 const signInClass =
-  "hidden items-center rounded-md border border-current px-4 py-2 text-sm font-medium text-muted-foreground transition-colors hover:text-primary sm:inline-flex";
+  "hidden items-center rounded-full border border-current px-4 py-2 text-sm font-medium text-[#8b8b8b] transition-colors hover:text-primary dark:hover:text-primary sm:inline-flex dark:text-muted-foreground";
 
 export function SiteHeader({ introDelay }: { introDelay?: number }) {
   const pathname = usePathname();
+  const t = useT();
 
   // A route link is active when the current path matches its (hash-stripped) path.
   // Pure in-page anchors (path "/") are not treated as active here.
@@ -40,11 +56,22 @@ export function SiteHeader({ introDelay }: { introDelay?: number }) {
   // hydration churn.
   return (
     <header
-      className={cn("fixed inset-x-0 top-0 z-50 bg-background/80 backdrop-blur-md", introDelay != null && "header-intro")}
-      style={introDelay != null ? ({ "--header-delay": `${introDelay}s` } as CSSProperties) : undefined}
+      className={cn(
+        "fixed inset-x-0 top-0 z-50 bg-background/80 backdrop-blur-md",
+        introDelay != null && "header-intro",
+      )}
+      style={
+        introDelay != null
+          ? ({ "--header-delay": `${introDelay}s` } as CSSProperties)
+          : undefined
+      }
     >
       <div className="mx-auto flex h-[4.8rem] max-w-[1280px] items-center justify-between gap-4 px-6">
-        <Link href="/" className="flex items-center gap-2" aria-label="Veil home">
+        <Link
+          href="/"
+          className="flex items-center gap-2"
+          aria-label="Veil home"
+        >
           <Logo className="h-[2.7rem]" priority />
         </Link>
 
@@ -55,28 +82,50 @@ export function SiteHeader({ introDelay }: { introDelay?: number }) {
                 key={link.href}
                 href={link.href}
                 aria-current={isActive(link.href) ? "page" : undefined}
-                className={cn("transition-colors hover:text-primary", isActive(link.href) ? "text-primary" : "text-muted-foreground")}
+                className={cn(
+                  "transition-colors hover:text-primary dark:hover:text-primary",
+                  isActive(link.href)
+                    ? "text-primary"
+                    : "text-[#8b8b8b] dark:text-muted-foreground",
+                )}
               >
-                {link.label}
+                {t(link.label)}
               </Link>
             ))}
           </nav>
 
           <div className="flex items-center gap-2">
             <SignedOut>
-              <Link href="/sign-in" className={cn(signInClass, "font-[family-name:var(--font-grotesk)]")}>
-                Sign in
+              <Link
+                href="/sign-in"
+                className={cn(
+                  signInClass,
+                  "font-[family-name:var(--font-grotesk)]",
+                )}
+              >
+                {t({ en: "Sign in", ro: "Conectare" })}
               </Link>
             </SignedOut>
             <SignedIn>
-              <Link href="/account" className={cn(signInClass, "font-[family-name:var(--font-grotesk)]")}>
-                Dashboard
+              <Link
+                href="/account"
+                className={cn(
+                  signInClass,
+                  "font-[family-name:var(--font-grotesk)]",
+                )}
+              >
+                {t({ en: "Dashboard", ro: "Panou" })}
               </Link>
             </SignedIn>
 
             <Sheet>
               <SheetTrigger asChild>
-                <Button variant="ghost" size="icon" className="md:hidden" aria-label="Open menu">
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="md:hidden"
+                  aria-label="Open menu"
+                >
                   <Menu className="size-5" />
                 </Button>
               </SheetTrigger>
@@ -93,11 +142,13 @@ export function SiteHeader({ introDelay }: { introDelay?: number }) {
                       href={link.href}
                       aria-current={isActive(link.href) ? "page" : undefined}
                       className={cn(
-                        "rounded-md px-3 py-2 text-sm transition-colors hover:text-primary",
-                        isActive(link.href) ? "text-primary" : "text-foreground",
+                        "rounded-full px-3 py-2 text-sm transition-colors hover:text-primary dark:hover:text-primary",
+                        isActive(link.href)
+                          ? "text-primary"
+                          : "text-[#8b8b8b] dark:text-foreground",
                       )}
                     >
-                      {link.label}
+                      {t(link.label)}
                     </Link>
                   ))}
                 </nav>
@@ -106,17 +157,17 @@ export function SiteHeader({ introDelay }: { introDelay?: number }) {
                   <SignedOut>
                     <Link
                       href="/sign-in"
-                      className="rounded-md border border-current px-4 py-2 text-sm font-medium text-muted-foreground transition-colors hover:text-primary"
+                      className="rounded-full border border-current px-4 py-2 text-sm font-medium text-[#8b8b8b] transition-colors hover:text-primary dark:hover:text-primary dark:text-muted-foreground"
                     >
-                      Sign in
+                      {t({ en: "Sign in", ro: "Conectare" })}
                     </Link>
                   </SignedOut>
                   <SignedIn>
                     <Link
                       href="/account"
-                      className="rounded-md border border-current px-4 py-2 text-sm font-medium text-muted-foreground transition-colors hover:text-primary"
+                      className="rounded-full border border-current px-4 py-2 text-sm font-medium text-[#8b8b8b] transition-colors hover:text-primary dark:hover:text-primary dark:text-muted-foreground"
                     >
-                      Dashboard
+                      {t({ en: "Dashboard", ro: "Panou" })}
                     </Link>
                   </SignedIn>
                 </div>

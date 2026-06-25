@@ -3,48 +3,115 @@
   min-height: 100vh;
   padding-top: 4.8rem; /* clear the fixed SiteHeader (h-[4.8rem]) */
 }
+/* On catalog routes the site header takes the page theme background (solid, no
+   blur) so it blends with the pinned catalog head below it. */
+.cat-route header {
+  background: #0a0b14; /* dark theme page bg (--ink) */
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+:where(html.light) .cat-route header {
+  background: #d9ac55; /* light theme page bg */
+}
 .veil-landing .cat-head {
-  padding: clamp(40px, 7vh, 88px) 0 8px;
+  padding: clamp(28px, 5vh, 56px) 0 8px;
+  text-align: center;
+}
+.veil-landing .cat-head .eyebrow {
+  margin-bottom: 18px;
+  /* same colour as the subheading */
+  color: var(--helper);
 }
 .veil-landing .cat-head h1 {
   font-size: clamp(2rem, 5vw, 3.4rem);
   letter-spacing: -0.01em;
 }
-.veil-landing .cat-head p {
+.veil-landing .cat-head p:not(.eyebrow) {
   color: var(--helper);
   font-size: 1.1rem;
   margin-top: 12px;
 }
-.veil-landing .cat-filter {
+/* controls row: city dropdown (left) + gooey search (right), same line */
+.veil-landing .cat-controls {
   display: flex;
-  gap: 10px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
   flex-wrap: wrap;
-  margin: 28px 0 4px;
+  margin: 20px 0 4px;
 }
-.veil-landing .cat-chip {
-  font-family: var(--grotesk);
-  font-size: 0.82rem;
-  font-weight: 600;
-  padding: 8px 14px;
+/* Head + controls stay pinned just below the fixed SiteHeader (h-[4.8rem]); the
+   opaque page-background lets the card grid scroll underneath. */
+.veil-landing .cat-sticky {
+  position: sticky;
+  top: 4.8rem;
+  z-index: 5;
+  background: var(--l-bg);
+  /* Full-bleed background bar like the site header (content stays on the wrap
+     gutter, but the theme bg spans the full viewport width). */
+  box-shadow:
+    -50vw 0 0 var(--l-bg),
+    50vw 0 0 var(--l-bg);
+  padding-bottom: 16px;
+}
+
+/* branded city dropdown (shadcn Select trigger, restyled to the veil tokens) */
+.veil-landing .cat-select {
+  height: 44px;
   border-radius: var(--rad-pill);
   border: 1px solid var(--border-strong);
+  background: var(--surface);
   color: var(--l-fg);
-  transition: color 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+  padding: 0 16px;
+  font-family: var(--grotesk);
+  font-size: 0.9rem;
+  font-weight: 600;
+  box-shadow: none;
+  transition: border-color 0.2s ease;
 }
-.veil-landing .cat-chip:hover {
-  color: var(--l-primary);
+.veil-landing .cat-select:hover {
   border-color: var(--l-primary);
 }
-.veil-landing .cat-chip.on {
-  background: var(--l-primary);
-  color: var(--l-primary-fg);
-  border-color: var(--l-primary);
+.veil-landing .cat-select svg {
+  color: var(--helper);
+}
+
+@media (max-width: 560px) {
+  .veil-landing .cat-controls {
+    justify-content: stretch;
+  }
 }
 .veil-landing .cat-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 24px;
   padding: 24px 0 88px;
+}
+/* Responsive game-card grid. Mobile-first: 1 column on phones, scaling up to
+   4 columns on big laptops / large screens. */
+.veil-landing .cat-parallax {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 24px;
+  padding: 24px 0 88px;
+}
+/* small tablets → 2 columns */
+@media (min-width: 640px) {
+  .veil-landing .cat-parallax {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+/* big tablets / small laptops → 3 columns */
+@media (min-width: 900px) {
+  .veil-landing .cat-parallax {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+/* big laptops → big screens → 4 columns */
+@media (min-width: 1280px) {
+  .veil-landing .cat-parallax {
+    grid-template-columns: repeat(4, 1fr);
+  }
 }
 /* Focus cards (adapted from Aceternity): hovering one card keeps it sharp and
    blurs + shrinks the others. Title sits at the bottom; meta reveals on hover. */
@@ -53,8 +120,10 @@
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
-  min-height: 320px;
-  padding: 24px;
+  min-height: 220px;
+  /* 16px matches the price badge's top/right inset, so the title left edge lines
+     up with the badge. */
+  padding: 16px;
   border: 1px solid var(--l-border);
   border-radius: var(--rad);
   background: var(--surface);
@@ -64,6 +133,7 @@
     transform 0.4s ease,
     filter 0.4s ease,
     opacity 0.4s ease,
+    box-shadow 0.3s ease,
     border-color 0.3s ease;
 }
 /* decorative backdrop (games have no cover image) — gold glow + bottom scrim */
@@ -102,34 +172,64 @@
   z-index: 0;
   background: linear-gradient(180deg, transparent 35%, color-mix(in srgb, var(--ink) 78%, transparent));
 }
+/* Cards WITH a cover photo: force light text + a stronger bottom scrim so the
+   title/city/meta stay legible over any image, in both light and dark mode.
+   No-cover cards keep their theme-aware text (rules above). */
+.veil-landing .cat-card:has(.cat-card-img) .cat-card-scrim {
+  background: linear-gradient(180deg, transparent 16%, color-mix(in srgb, var(--ink) 90%, transparent));
+}
+/* Meta is the small hover-revealed line over the image — keep it light for
+   legibility. City, price and title now use solid theme-coloured badges/brand
+   colour, so they no longer need cover-specific overrides. */
+.veil-landing .cat-card:has(.cat-card-img) .cat-meta {
+  color: rgba(236, 241, 244, 0.82);
+}
 .veil-landing .cat-card-body {
   position: relative;
   z-index: 1;
 }
-.veil-landing .cat-card h3 {
-  font-size: 1.5rem;
-  margin-top: 6px;
+/* Skeleton cards reuse the .cat-card shell but are inert (no hover lift/focus). */
+.veil-landing .cat-card-skeleton {
+  pointer-events: none;
 }
+.veil-landing .cat-card h3 {
+  font-size: 1.1rem;
+  margin-top: 6px;
+  /* Game title in the brand colour, kept to a single line. */
+  color: var(--relic);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+/* Price badge — background matches the page background; label uses the muted
+   subtitle/link colour. */
 .veil-landing .cat-card-price {
   position: absolute;
   top: 16px;
   right: 16px;
   z-index: 2;
-  padding: 6px 12px;
+  /* Same padding + font metrics as the city badge so the two pills match
+     dimensions (font-size here drives the line-box height of the pill). */
+  padding: 4px 10px;
+  font-size: 0.72rem;
+  line-height: 1.2;
   border-radius: var(--rad-pill);
-  border: 1px solid var(--border-strong);
-  background: color-mix(in srgb, var(--surface) 70%, transparent);
-  backdrop-filter: blur(6px);
+  border: 1px solid var(--l-border);
+  background: var(--l-bg);
 }
+/* City badge — same page-background pill, same muted label colour. */
 .veil-landing .cat-city {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: var(--rad-pill);
+  border: 1px solid var(--l-border);
+  background: var(--l-bg);
   font-family: var(--grotesk);
   font-size: 0.72rem;
+  line-height: 1.2;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: var(--l-primary);
-}
-:where(html.light) .veil-landing .cat-city {
-  color: var(--onyx);
+  color: var(--helper);
 }
 .veil-landing .cat-meta {
   display: flex;
@@ -155,10 +255,13 @@
   opacity: 1;
   transform: none;
 }
+/* Price label uses the same font treatment as the city badge. */
 .veil-landing .cat-price {
   font-family: var(--grotesk);
-  font-weight: 700;
-  color: var(--l-heading);
+  font-size: 0.72rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--helper);
 }
 /* the focus effect: while the grid is hovered, dim every card except the one under the cursor */
 .veil-landing .cat-grid:hover .cat-card:not(:hover) {
@@ -169,6 +272,8 @@
 .veil-landing .cat-card:hover {
   transform: translateY(-4px);
   border-color: var(--border-strong);
+  /* lift with a bit of elevation on hover */
+  box-shadow: 0 26px 56px -22px rgba(0, 0, 0, 0.5);
 }
 .veil-landing .cat-empty {
   padding: 64px 0;

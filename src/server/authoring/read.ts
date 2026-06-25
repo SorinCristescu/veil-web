@@ -1,6 +1,6 @@
-import { eq, asc, inArray } from "drizzle-orm";
+import { eq, asc, inArray, count } from "drizzle-orm";
 import { db } from "@/server/db/client";
-import { games, gameVersions, steps, stepHints } from "@/server/db/schema";
+import { games, gameVersions, steps, stepHints, cities } from "@/server/db/schema";
 import { assertOwnsGame } from "./ownership";
 import { NotFoundError } from "./errors";
 
@@ -19,6 +19,56 @@ export interface GameDetail {
     answerSpec: unknown;
     hints: Array<{ id: string; orderIndex: number; text: string; timePenaltySeconds: number }>;
   }>;
+}
+
+/** Creator's games with resolved city name — powers the Studio "Review status" table. */
+export async function listCreatorGamesWithCity(
+  creatorClerkId: string,
+): Promise<Array<{ id: string; title: string; status: string; cityName: string | null }>> {
+  return db
+    .select({ id: games.id, title: games.title, status: games.status, cityName: cities.name })
+    .from(games)
+    .leftJoin(cities, eq(games.cityId, cities.id))
+    .where(eq(games.creatorClerkId, creatorClerkId))
+    .orderBy(asc(games.createdAt));
+}
+
+/** Games awaiting moderation — powers the Admin "Awaiting review" queue (oldest first). */
+export async function listReviewQueue(): Promise<
+  Array<{ id: string; title: string; cityName: string | null; creatorClerkId: string; stepCount: number; createdAt: Date }>
+> {
+  const rows = await db
+    .select({
+      id: games.id,
+      title: games.title,
+      cityName: cities.name,
+      creatorClerkId: games.creatorClerkId,
+      currentVersionId: games.currentVersionId,
+      createdAt: games.createdAt,
+    })
+    .from(games)
+    .leftJoin(cities, eq(games.cityId, cities.id))
+    .where(eq(games.status, "in_review"))
+    .orderBy(asc(games.createdAt));
+
+  const versionIds = rows.map((r) => r.currentVersionId).filter((v): v is string => v !== null);
+  const counts = versionIds.length
+    ? await db
+        .select({ versionId: steps.versionId, n: count() })
+        .from(steps)
+        .where(inArray(steps.versionId, versionIds))
+        .groupBy(steps.versionId)
+    : [];
+  const countByVersion = new Map(counts.map((c) => [c.versionId, Number(c.n)]));
+
+  return rows.map((r) => ({
+    id: r.id,
+    title: r.title,
+    cityName: r.cityName,
+    creatorClerkId: r.creatorClerkId,
+    stepCount: r.currentVersionId ? countByVersion.get(r.currentVersionId) ?? 0 : 0,
+    createdAt: r.createdAt,
+  }));
 }
 
 export async function getGameForCreator(gameId: string, creatorClerkId: string): Promise<GameDetail> {

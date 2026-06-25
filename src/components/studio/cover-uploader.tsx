@@ -67,7 +67,7 @@ export function CoverUploader({ gameId, initialUrl }: { gameId: string; initialU
           value={altText}
           onChange={(e) => setAltText(e.target.value)}
           placeholder="A stone gate in the old city"
-          className="mt-1 h-10 w-full rounded-md border border-border bg-background px-3 text-sm text-foreground"
+          className="mt-1 h-10 w-full rounded-full border border-border bg-background px-3 text-sm text-foreground"
         />
       </label>
       <input type="file" accept="image/jpeg,image/png,image/webp" disabled={busy} onChange={onFile} className={`text-sm ${grotesk}`} />

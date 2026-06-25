@@ -13,16 +13,16 @@ export type Workspace = {
 };
 
 export const WORKSPACES: Workspace[] = [
-  { key: "studio", label: "Creator Studio", href: "/studio", icon: PencilRuler, roles: ["creator"] },
   { key: "play", label: "Player", href: "/account", icon: MapPin, roles: ["player", "creator", "merchant"] },
+  { key: "studio", label: "Creator Studio", href: "/studio", icon: PencilRuler, roles: ["creator"] },
   { key: "merchant", label: "Merchant Portal", href: "/merchant", icon: Store, roles: ["merchant"] },
   { key: "admin", label: "Admin Console", href: "/admin", icon: Shield, roles: [] },
 ];
 
-/** Workspace keys a role can reach. Admins reach all; everyone can reach Play. */
-export function accessibleWorkspaceKeys(role: Role): WorkspaceKey[] {
-  if (role === "admin") return WORKSPACES.map((w) => w.key);
-  return WORKSPACES.filter((w) => w.roles.includes(role)).map((w) => w.key);
+/** Workspace keys a set of roles can reach. Admins reach all; everyone can reach Play. */
+export function accessibleWorkspaceKeys(roles: Role[]): WorkspaceKey[] {
+  if (roles.includes("admin")) return WORKSPACES.map((w) => w.key);
+  return WORKSPACES.filter((w) => w.roles.some((r) => roles.includes(r))).map((w) => w.key);
 }
 
 /** The workspace that owns a given pathname, for topbar labels and rail highlighting. */

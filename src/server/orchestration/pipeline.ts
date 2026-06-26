@@ -1,5 +1,6 @@
 import { inngest } from "./client";
 import { runLocationScout } from "@/server/ai/agents/location-scout";
+import { runChronicler } from "@/server/ai/agents/chronicler";
 
 /**
  * createGame — the durable creation pipeline (Phase 1: Setup slice).
@@ -30,7 +31,10 @@ export const createGame = inngest.createFunction(
       timeout: "30d",
     });
 
-    // Phase 2 continues here (Chronicler → Lens → Pathfinder → …).
-    return { gameId, reached: "places_approved" };
+    // S2 Research — enrich the approved pool with cited facts (idempotent).
+    await step.run("chronicler", () => runChronicler(gameId));
+
+    // A game continues to Build (route/story/steps); a guide is ready here.
+    return { gameId, reached: "research_done" };
   },
 );

@@ -1,10 +1,11 @@
 import "server-only";
 import { z } from "zod";
 import { generateStructured } from "@/server/ai/client";
-import { briefSchema, type Brief } from "@/server/ai/spec";
+import { briefSchema, type Brief, type CreationMode } from "@/server/ai/spec";
 
 /** Raw brief from the New-Game form (structured fields + optional free-text notes). */
 export interface RawBriefInput {
+  mode?: CreationMode;
   title?: string;
   cityName: string;
   neighbourhood?: string;
@@ -40,6 +41,7 @@ arrays if nothing concrete is stated.`;
  */
 export async function runIntake(input: RawBriefInput): Promise<Brief> {
   const base = {
+    mode: input.mode ?? "game",
     title: input.title?.trim() || undefined,
     city: input.cityName,
     area: {

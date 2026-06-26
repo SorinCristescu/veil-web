@@ -30,7 +30,13 @@ export const areaSchema = z.object({
 });
 export type Area = z.infer<typeof areaSchema>;
 
+/** Creation mode: a sequenced escape-game vs an unordered, cited place collection. */
+export const CREATION_MODES = ["game", "guide"] as const;
+export const creationModeSchema = z.enum(CREATION_MODES);
+export type CreationMode = z.infer<typeof creationModeSchema>;
+
 export const briefSchema = z.object({
+  mode: creationModeSchema.default("game"),
   city: z.string(),
   area: areaSchema,
   theme: z.string(),
@@ -81,7 +87,7 @@ export const placeDossierSchema = z.object({
   category: z.string().optional(),
   features: z.array(featureSchema).default([]),
   facts: z.array(factSchema).default([]),
-  imagery: z.array(z.object({ provider: z.enum(["streetview", "mapillary"]), url: z.string(), heading: z.number().optional() })).default([]),
+  imagery: z.array(z.object({ provider: z.enum(["streetview", "mapillary", "wikipedia"]), url: z.string(), heading: z.number().optional() })).default([]),
   storyPotential: z.number().min(0).max(1).optional(),
   verification: verifyStatusSchema.default("unverified"),
   selected: z.boolean().default(false),

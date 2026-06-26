@@ -33,12 +33,20 @@ export function OnboardingWizard({
   const [venues, setVenues] = useState(initialVenues);
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
+  const [persisted, setPersisted] = useState(
+    Boolean(initialIdentity.legalName.trim() && initialIdentity.contactEmail.trim()),
+  );
+
+  const setIdentityField = (patch: Partial<WizardIdentity>) => {
+    setIdentity((cur) => ({ ...cur, ...patch }));
+    setPersisted(false);
+  };
 
   const saveIdentity = (next: () => void) =>
     start(async () => {
       setError(null);
       const res = await saveIdentityAction(identity);
-      if (res.ok) next();
+      if (res.ok) { setPersisted(true); next(); }
       else setError(res.error);
     });
 
@@ -62,34 +70,39 @@ export function OnboardingWizard({
 
       {/* Stepper */}
       <div className="mb-5 flex items-center gap-2">
-        {STEPS.map((s, i) => (
-          <button
-            key={s.id}
-            type="button"
-            onClick={() => setStep(i)}
-            className={cn(
-              "inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium",
-              i === step ? "border-primary bg-primary/10 text-primary" : "border-border text-muted-foreground",
-            )}
-          >
-            <s.icon className="size-3.5" /> {s.title}
-          </button>
-        ))}
+        {STEPS.map((s, i) => {
+          const canGoTo = i <= step || persisted;
+          return (
+            <button
+              key={s.id}
+              type="button"
+              onClick={() => { if (canGoTo) setStep(i); }}
+              disabled={!canGoTo}
+              className={cn(
+                "inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium",
+                i === step ? "border-primary bg-primary/10 text-primary" : "border-border text-muted-foreground",
+                !canGoTo && "cursor-not-allowed opacity-50",
+              )}
+            >
+              <s.icon className="size-3.5" /> {s.title}
+            </button>
+          );
+        })}
       </div>
 
       {step === 0 ? (
         <div className="flex max-w-md flex-col gap-4 rounded-lg border border-border bg-card p-5">
           <Field label="Legal business name *">
-            <Input value={identity.legalName} onChange={(e) => setIdentity({ ...identity, legalName: e.target.value })} placeholder="Cărturești SRL" />
+            <Input value={identity.legalName} onChange={(e) => setIdentityField({ legalName: e.target.value })} placeholder="Cărturești SRL" />
           </Field>
           <Field label="Registration / VAT">
-            <Input value={identity.vatId} onChange={(e) => setIdentity({ ...identity, vatId: e.target.value })} placeholder="RO12345678" />
+            <Input value={identity.vatId} onChange={(e) => setIdentityField({ vatId: e.target.value })} placeholder="RO12345678" />
           </Field>
           <Field label="Contact email *">
-            <Input type="email" value={identity.contactEmail} onChange={(e) => setIdentity({ ...identity, contactEmail: e.target.value })} placeholder="hello@business.ro" />
+            <Input type="email" value={identity.contactEmail} onChange={(e) => setIdentityField({ contactEmail: e.target.value })} placeholder="hello@business.ro" />
           </Field>
           <Field label="Contact phone">
-            <Input value={identity.contactPhone} onChange={(e) => setIdentity({ ...identity, contactPhone: e.target.value })} placeholder="+40…" />
+            <Input value={identity.contactPhone} onChange={(e) => setIdentityField({ contactPhone: e.target.value })} placeholder="+40…" />
           </Field>
           {error ? <p className="text-sm text-destructive">{error}</p> : null}
           <Button

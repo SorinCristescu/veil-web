@@ -16,9 +16,15 @@ export async function getMerchantForOwner(clerkId: string): Promise<Merchant | n
 export async function createDraftMerchant(clerkId: string): Promise<Merchant> {
   const existing = await getMerchantForOwner(clerkId);
   if (existing) return existing;
-  const [m] = await db.insert(merchants).values({ ownerClerkId: clerkId }).returning();
-  await recordAudit({ actorClerkId: clerkId, action: "merchant.created", entityType: "merchant", entityId: m.id });
-  return m;
+  const [m] = await db.insert(merchants).values({ ownerClerkId: clerkId }).onConflictDoNothing().returning();
+  if (m) {
+    await recordAudit({ actorClerkId: clerkId, action: "merchant.created", entityType: "merchant", entityId: m.id });
+    return m;
+  }
+  // Lost a race — the row now exists; read it back.
+  const raced = await getMerchantForOwner(clerkId);
+  if (raced) return raced;
+  throw new ConflictError("Could not create merchant record.");
 }
 
 export interface IdentityPatch {
@@ -39,7 +45,7 @@ export async function updateMerchantIdentity(clerkId: string, patch: IdentityPat
       contactPhone: patch.contactPhone?.trim() ?? m.contactPhone,
       updatedAt: new Date(),
     })
-    .where(eq(merchants.id, m.id))
+    .where(and(eq(merchants.id, m.id), eq(merchants.ownerClerkId, clerkId)))
     .returning();
   return updated;
 }
@@ -59,6 +65,7 @@ export async function submitMerchant(clerkId: string): Promise<Merchant> {
     .set({ status: "pending_review", rejectionReason: null, updatedAt: new Date() })
     .where(and(eq(merchants.id, m.id), eq(merchants.ownerClerkId, clerkId)))
     .returning();
+  if (!updated) throw new NotFoundError("merchant", clerkId);
   await recordAudit({ actorClerkId: clerkId, action: "merchant.submitted", entityType: "merchant", entityId: m.id });
   return updated;
 }

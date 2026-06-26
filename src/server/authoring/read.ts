@@ -21,6 +21,15 @@ export interface GameDetail {
   }>;
 }
 
+/** Enabled cities for the New-Game brief city picker. */
+export async function listCities(): Promise<Array<{ id: string; name: string }>> {
+  return db
+    .select({ id: cities.id, name: cities.name })
+    .from(cities)
+    .where(eq(cities.enabled, true))
+    .orderBy(asc(cities.name));
+}
+
 /** Creator's games with resolved city name — powers the Studio "Review status" table. */
 export async function listCreatorGamesWithCity(
   creatorClerkId: string,

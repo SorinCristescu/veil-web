@@ -1,0 +1,122 @@
+import { z } from "zod";
+
+/**
+ * GameSpec — the shared, versioned working document the AI creation pipeline
+ * reads/writes (persisted in games.spec jsonb). Each agent fills a slice; slices
+ * are optional because the spec grows stage by stage. Mirrors
+ * docs/ai-worflows/Veil_AI_Game_Creation_Pipeline.md §2.
+ */
+
+export const VERIFY_STATUSES = ["unverified", "data_verified", "vision_verified", "onsite_verified"] as const;
+export const verifyStatusSchema = z.enum(VERIFY_STATUSES);
+export type VerifyStatus = z.infer<typeof verifyStatusSchema>;
+
+/** The creation-pipeline state machine (subset of games.status). */
+export const GAME_STAGES = [
+  "draft", "scouting", "places_review", "researching", "routing", "route_review",
+  "story", "story_review", "steps", "steps_review", "media", "merchants", "localizing",
+  "qa", "ready", "in_review", "changes_requested", "approved", "published", "unpublished", "archived",
+] as const;
+export const gameStageSchema = z.enum(GAME_STAGES);
+export type GameStage = z.infer<typeof gameStageSchema>;
+
+const coord = z.tuple([z.number(), z.number()]); // [lat, lng]
+
+export const areaSchema = z.object({
+  center: coord.optional(),
+  radiusM: z.number().optional(),
+  polygon: z.array(coord).optional(),
+  neighbourhood: z.string().optional(),
+});
+export type Area = z.infer<typeof areaSchema>;
+
+export const briefSchema = z.object({
+  city: z.string(),
+  area: areaSchema,
+  theme: z.string(),
+  audience: z.enum(["family", "adults", "tourists", "locals"]),
+  difficulty: z.number().int().min(1).max(5).default(3),
+  targetSteps: z.number().int().positive().default(6),
+  targetDurationMin: z.number().int().positive().default(90),
+  languages: z.array(z.enum(["ro", "en"])).default(["ro", "en"]),
+  tone: z.string().optional(),
+  brandVoice: z.string().optional(),
+  mustInclude: z.array(z.string()).optional(),
+  avoid: z.array(z.string()).optional(),
+  startPoint: coord.optional(),
+  endPoint: coord.optional(),
+  title: z.string().optional(),
+  seedNotes: z.string().optional(),
+});
+export type Brief = z.infer<typeof briefSchema>;
+
+export const sourceSchema = z.object({
+  kind: z.enum(["wikipedia", "wikidata", "osm", "archive", "web"]),
+  ref: z.string(),
+  retrievedAt: z.string().optional(),
+});
+export const evidenceSchema = z.object({
+  kind: z.enum(["image", "source", "onsite"]),
+  ref: z.string(),
+  note: z.string().optional(),
+});
+export const factSchema = z.object({
+  text: z.string(),
+  source: sourceSchema,
+  confidence: z.number().min(0).max(1).optional(),
+  verification: verifyStatusSchema.default("unverified"),
+});
+export const featureSchema = z.object({
+  id: z.string(),
+  description: z.string(),
+  verification: verifyStatusSchema.default("unverified"),
+  evidence: z.array(evidenceSchema).default([]),
+});
+
+export const placeDossierSchema = z.object({
+  id: z.string(),
+  name: z.string(),
+  coords: coord,
+  refs: z.object({ osmId: z.string().optional(), wikidataId: z.string().optional(), placeId: z.string().optional() }).optional(),
+  category: z.string().optional(),
+  features: z.array(featureSchema).default([]),
+  facts: z.array(factSchema).default([]),
+  imagery: z.array(z.object({ provider: z.enum(["streetview", "mapillary"]), url: z.string(), heading: z.number().optional() })).default([]),
+  storyPotential: z.number().min(0).max(1).optional(),
+  verification: verifyStatusSchema.default("unverified"),
+  selected: z.boolean().default(false),
+});
+export type PlaceDossier = z.infer<typeof placeDossierSchema>;
+
+export const chatMessageSchema = z.object({
+  role: z.enum(["creator", "codirector"]),
+  text: z.string(),
+  at: z.string(),
+});
+export type ChatMessage = z.infer<typeof chatMessageSchema>;
+
+export const budgetSchema = z.object({
+  tokens: z.number().default(0),
+  usd: z.number().default(0),
+  durationMs: z.number().default(0),
+  ceilingUsd: z.number().default(5),
+});
+
+/** Top-level working doc. Later-stage slices (route, narrative, steps, …) are
+ *  added as their phases are built; kept loose here so they can extend without
+ *  a schema migration of the jsonb. */
+export const gameSpecSchema = z.object({
+  id: z.string(),
+  version: z.number().int().default(1),
+  status: gameStageSchema.default("draft"),
+  createdBy: z.string(),
+  createdAt: z.string(),
+  updatedAt: z.string(),
+  brief: briefSchema.optional(),
+  places: z.array(placeDossierSchema).default([]),
+  /** Keys of every POI ever surfaced by the Scout, so "find more" never repeats one. */
+  seenPlaces: z.array(z.string()).default([]),
+  chat: z.array(chatMessageSchema).default([]),
+  budget: budgetSchema.default({ tokens: 0, usd: 0, durationMs: 0, ceilingUsd: 5 }),
+}).catchall(z.unknown());
+export type GameSpec = z.infer<typeof gameSpecSchema>;

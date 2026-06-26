@@ -8,12 +8,23 @@ export const users = pgTable(
     clerkId: text("clerk_id").notNull().unique(),
     displayName: text("display_name"),
     locale: text("locale").notNull().default("en"),
+    // Legacy single role, kept as a representative "primary" role for anything
+    // still reading it. Authorization now uses `roles` (below).
     role: text("role").notNull().default("player"),
+    // A user can hold several roles at once (player + creator + merchant).
+    // Everyone is a player; `admin` is granted manually and implies all roles.
+    roles: text("roles").array().notNull().default(["player"]),
+    // Whether the user has completed first-time role onboarding.
+    onboarded: boolean("onboarded").notNull().default(false),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [
     check("users_role_check", sql`${t.role} IN ('player','creator','admin','merchant')`),
+    check(
+      "users_roles_check",
+      sql`${t.roles} <@ ARRAY['player','creator','admin','merchant']::text[]`,
+    ),
   ],
 );
 
@@ -53,6 +64,11 @@ export const games = pgTable(
     safetyNotes: text("safety_notes"),
     accessibilityNotes: text("accessibility_notes"),
     status: text("status").notNull().default("draft"),
+    // Sub-stage within the AI creation pipeline (e.g. "places", "route"); the
+    // workspace derives the active phase/stage from status + this on load.
+    currentStage: text("current_stage"),
+    // The working GameSpec (jsonb) the AI pipeline reads/writes during creation.
+    spec: jsonb("spec"),
     currentVersionId: uuid("current_version_id"),
     coverMediaAssetId: uuid("cover_media_asset_id").references(() => mediaAssets.id),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
@@ -61,7 +77,13 @@ export const games = pgTable(
   (t) => [
     check(
       "games_status_check",
-      sql`${t.status} IN ('draft','in_review','changes_requested','approved','published','unpublished')`,
+      // Admin/runtime statuses + the AI creation-pipeline state machine
+      // (see Veil_Creator_Studio_and_Flow.md §5.3).
+      sql`${t.status} IN (
+        'draft','scouting','places_review','researching','routing','route_review',
+        'story','story_review','steps','steps_review','media','merchants','localizing',
+        'qa','ready','in_review','changes_requested','approved','published','unpublished','archived'
+      )`,
     ),
   ],
 );
@@ -207,4 +229,72 @@ export const bundleItems = pgTable(
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [unique("bundle_items_bundle_game_unique").on(t.bundleId, t.gameId)],
+);
+
+// ── AI creation pipeline ──────────────────────────────────────────────────
+// Candidate POIs from the Location Scout; later enriched (facts/features) and
+// verified. The dossier jsonb carries facts[]/features[]/imagery[] with sourceIds.
+export const places = pgTable(
+  "places",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    gameId: uuid("game_id")
+      .notNull()
+      .references(() => games.id, { onDelete: "cascade" }),
+    name: text("name").notNull(),
+    lat: doublePrecision("lat").notNull(),
+    lng: doublePrecision("lng").notNull(),
+    geom: geographyPoint("geom").generatedAlwaysAs(
+      sql`ST_SetSRID(ST_MakePoint(lng, lat),4326)::geography`,
+    ),
+    refs: jsonb("refs"), // {osmId,wikidataId,placeId}
+    category: text("category"),
+    storyPotential: doublePrecision("story_potential"),
+    ord: integer("ord"),
+    verification: text("verification").notNull().default("unverified"),
+    dossier: jsonb("dossier"), // {facts[],features[],imagery[]}
+    status: text("status").notNull().default("candidate"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    index("places_geom_gix").using("gist", t.geom),
+    index("places_game_idx").on(t.gameId),
+    check("places_verification_check", sql`${t.verification} IN ('unverified','data_verified','vision_verified','onsite_verified')`),
+    check("places_status_check", sql`${t.status} IN ('candidate','approved','dropped')`),
+  ],
+);
+
+// Provenance + cost per agent invocation.
+export const agentRuns = pgTable("agent_runs", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  gameId: uuid("game_id")
+    .notNull()
+    .references(() => games.id, { onDelete: "cascade" }),
+  agent: text("agent").notNull(),
+  model: text("model"),
+  tokensIn: integer("tokens_in"),
+  tokensOut: integer("tokens_out"),
+  usd: doublePrecision("usd"),
+  wrote: text("wrote"),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+// Human-in-the-loop gate decisions (audit + resumability).
+export const checkpoints = pgTable(
+  "checkpoints",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    gameId: uuid("game_id")
+      .notNull()
+      .references(() => games.id, { onDelete: "cascade" }),
+    gate: text("gate").notNull(),
+    actor: text("actor").notNull(),
+    action: text("action").notNull(),
+    feedback: text("feedback"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    index("checkpoints_game_idx").on(t.gameId),
+    check("checkpoints_action_check", sql`${t.action} IN ('approved','edited','rejected','auto_approved','changes_requested')`),
+  ],
 );

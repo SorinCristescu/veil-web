@@ -17,7 +17,7 @@ export default async function AdminMerchantsPage() {
                   <Link href={`/admin/merchants/${r.id}`} className="font-serif text-heading hover:text-primary">
                     {r.legalName ?? "Unnamed business"}
                   </Link>
-                  <div className="text-xs text-muted-foreground">{r.contactEmail} · {r.venueCount} venue(s)</div>
+                  <div className="text-xs text-muted-foreground">{r.contactEmail} · {r.venueCount} venue(s) · submitted {new Date(r.submittedAt).toLocaleDateString("en-GB")}</div>
                 </TableCell>
               </TableRow>
             ))}

@@ -6,12 +6,17 @@ import { model } from "@/server/ai/client";
 import { readSpec, writeSpecSlice, appendAgentRun, appendCheckpoint, setStage } from "@/server/authoring/spec";
 import { approveCandidatePlaces, mirrorCandidatePlaces } from "@/server/authoring/places";
 import { runLocationScout } from "@/server/ai/agents/location-scout";
+import { runChronicler } from "@/server/ai/agents/chronicler";
 import { fetchPoisInBbox } from "@/server/ai/connectors/overpass";
 import { deleteGameForCreator } from "@/server/authoring/delete-game";
 import { assertOwnsGame } from "@/server/authoring/ownership";
 import { inngest } from "@/server/orchestration/client";
 import type { ChatMessage, PlaceDossier } from "@/server/ai/spec";
 
+export interface UiFact {
+  text: string;
+  sourceUrl?: string;
+}
 export interface UiPlace {
   id: string;
   name: string;
@@ -21,6 +26,10 @@ export interface UiPlace {
   osmId?: string;
   wikidataId?: string;
   selected: boolean;
+  verification?: string;
+  researched?: boolean;
+  facts?: UiFact[];
+  imageUrl?: string;
 }
 export type PlacesResult = { ok: true; places: UiPlace[]; newId?: string; addedCount?: number } | { ok: false; error: string };
 export type GateResult = { ok: true } | { ok: false; error: string };
@@ -45,6 +54,10 @@ function uiPlaces(spec: Awaited<ReturnType<typeof readSpec>>): UiPlace[] {
     osmId: p.refs?.osmId,
     wikidataId: p.refs?.wikidataId,
     selected: !!p.selected,
+    verification: p.verification,
+    researched: (p.facts?.length ?? 0) > 0,
+    facts: (p.facts ?? []).map((f) => ({ text: f.text, sourceUrl: f.source?.ref })),
+    imageUrl: p.imagery?.find((i) => i.url)?.url,
   }));
 }
 
@@ -169,6 +182,21 @@ export async function deleteGame(gameId: string): Promise<GateResult> {
     return { ok: true };
   } catch (err) {
     return { ok: false, error: err instanceof Error ? err.message : "Delete failed" };
+  }
+}
+
+/** Research the unverified places (Chronicler, incremental). Re-runnable; never re-does
+ *  already-researched places, and does NOT advance the game's status. */
+export async function researchPlaces(gameId: string): Promise<PlacesResult> {
+  try {
+    const user = await getCurrentUser();
+    if (!user) return { ok: false, error: "Not signed in" };
+    await assertOwnsGame(gameId, user.clerkId);
+    await runChronicler(gameId, { advance: false });
+    const spec = await readSpec(gameId, user.clerkId);
+    return { ok: true, places: uiPlaces(spec) };
+  } catch (err) {
+    return { ok: false, error: err instanceof Error ? err.message : "Research failed" };
   }
 }
 

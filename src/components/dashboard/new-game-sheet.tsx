@@ -27,6 +27,7 @@ export function NewGameSheet({ cities }: { cities: Array<{ id: string; name: str
   const [showAdvanced, setShowAdvanced] = useState(false);
 
   // form state
+  const [mode, setMode] = useState<"game" | "guide">("game");
   const [title, setTitle] = useState("");
   const [cityId, setCityId] = useState("");
   const [neighbourhood, setNeighbourhood] = useState("");
@@ -54,6 +55,7 @@ export function NewGameSheet({ cities }: { cities: Array<{ id: string; name: str
     if (languages.length === 0) return setError("Pick at least one language");
     startTransition(async () => {
       const res = await createGameFromBrief({
+        mode,
         cityId,
         cityName,
         title,
@@ -96,6 +98,23 @@ export function NewGameSheet({ cities }: { cities: Array<{ id: string; name: str
         </SheetHeader>
 
         <div className="flex flex-col gap-4 px-4 pb-4">
+          <Field label="What are you building?">
+            <div className="grid grid-cols-2 gap-2">
+              <ModeOption
+                label="Game"
+                desc="Sequenced steps & puzzles along a route"
+                on={mode === "game"}
+                onClick={() => setMode("game")}
+              />
+              <ModeOption
+                label="City guide"
+                desc="An unordered collection of cited places"
+                on={mode === "guide"}
+                onClick={() => setMode("guide")}
+              />
+            </div>
+          </Field>
+
           <Field label="Working title">
             <Input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Optional" />
           </Field>
@@ -139,14 +158,21 @@ export function NewGameSheet({ cities }: { cities: Array<{ id: string; name: str
             </Field>
           </div>
 
-          <div className="grid grid-cols-2 gap-3">
-            <Field label="Target steps">
-              <Input type="number" value={targetSteps} onChange={(e) => setTargetSteps(Number(e.target.value) || 6)} />
-            </Field>
-            <Field label="Duration (min)">
-              <Input type="number" value={targetDurationMin} onChange={(e) => setTargetDurationMin(Number(e.target.value) || 90)} />
-            </Field>
-          </div>
+          {mode === "game" ? (
+            <div className="grid grid-cols-2 gap-3">
+              <Field label="Target steps">
+                <Input type="number" value={targetSteps} onChange={(e) => setTargetSteps(Number(e.target.value) || 6)} />
+              </Field>
+              <Field label="Duration (min)">
+                <Input type="number" value={targetDurationMin} onChange={(e) => setTargetDurationMin(Number(e.target.value) || 90)} />
+              </Field>
+            </div>
+          ) : (
+            <p className="rounded-md border border-border bg-muted/30 px-3 py-2 text-xs text-muted-foreground">
+              A guide is an unordered collection — no steps, route, or time limit. Scout places, research them, and keep
+              adding more whenever you like.
+            </p>
+          )}
 
           <Field label="Languages">
             <div className="flex gap-2">
@@ -182,6 +208,23 @@ export function NewGameSheet({ cities }: { cities: Array<{ id: string; name: str
         </SheetFooter>
       </SheetContent>
     </Sheet>
+  );
+}
+
+function ModeOption({ label, desc, on, onClick }: { label: string; desc: string; on: boolean; onClick: () => void }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-pressed={on}
+      className={cn(
+        "flex flex-col gap-0.5 rounded-lg border px-3 py-2.5 text-left transition-colors",
+        on ? "border-primary bg-primary/10" : "border-border hover:border-primary/40",
+      )}
+    >
+      <span className={cn("text-sm font-medium", on ? "text-primary" : "text-heading")}>{label}</span>
+      <span className="text-[11px] leading-tight text-muted-foreground">{desc}</span>
+    </button>
   );
 }
 

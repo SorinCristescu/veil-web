@@ -5,7 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Marker, Source, Layer } from "react-map-gl/mapbox";
-import { Check, MessageSquare, ChevronDown, RefreshCw, Sun, Moon, ArrowLeft, Landmark as LandmarkIcon, Plus, Footprints, MapPin, Pencil, Trash2, Route } from "lucide-react";
+import { Check, MessageSquare, ChevronDown, RefreshCw, Sun, Moon, ArrowLeft, Landmark as LandmarkIcon, Plus, Footprints, MapPin, Pencil, Trash2, Route, BookOpen } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import {
@@ -25,7 +25,7 @@ import { CoDirectorChat } from "./co-director-chat";
 import { DeleteGameButton } from "./delete-game-button";
 import { PHASES, locateStatus, isStageReached, isStageComplete, phaseById, type PhaseId } from "./creation-stages";
 import { gameStatusPill } from "./status";
-import { approvePlaces, findMorePlaces, togglePlaceSelected, fetchLandmarks, addLandmarkPlace, addManualPlace, renamePlace, movePlace, removePlace, type Landmark } from "@/app/(studio)/studio/games/[id]/actions";
+import { approvePlaces, findMorePlaces, togglePlaceSelected, fetchLandmarks, addLandmarkPlace, addManualPlace, renamePlace, movePlace, removePlace, researchPlaces, type Landmark } from "@/app/(studio)/studio/games/[id]/actions";
 import type { ChatMessage } from "@/server/ai/spec";
 
 export type UiPlace = {
@@ -37,6 +37,10 @@ export type UiPlace = {
   osmId?: string;
   wikidataId?: string;
   selected: boolean;
+  verification?: string;
+  researched?: boolean;
+  facts?: { text: string; sourceUrl?: string }[];
+  imageUrl?: string;
 };
 
 export interface WorkspaceSpec {
@@ -133,9 +137,9 @@ export function CreationWorkspace({
   const center = places[0]?.coords;
   const targetSteps = spec?.targetSteps ?? 6;
   const selectedCount = places.filter((p) => p.selected).length;
-  const placesApproved = status === "researching" || isStageComplete(["places_review"], status);
-  // Markers are only selectable while the creator is still curating the Places stage.
-  const canTogglePlaces = activeStage === "places" && !placesApproved;
+  // Living pool: the Places stage stays editable whenever you're on it, even after
+  // approval — go back, add/remove/research more. (Only step-linking, in Build, locks.)
+  const canTogglePlaces = activeStage === "places";
 
   // Selected places in their list order — numbered markers + the route preview line.
   const selectedOrdered = useMemo(() => places.filter((p) => p.selected), [places]);
@@ -143,7 +147,7 @@ export function CreationWorkspace({
   // Route preview (orientative): draw a straight line immediately, then snap it to
   // real streets (Mapbox Directions, walking) once the request returns — with on-foot
   // distance/time. Toggleable, since it's only a guide while curating.
-  const [showRoute, setShowRoute] = useState(true);
+  const [showRoute, setShowRoute] = useState(false);
   const [routeGeo, setRouteGeo] = useState<LineFeature | null>(null);
   const [routeInfo, setRouteInfo] = useState<{ distanceM?: number; durationS?: number } | null>(null);
   useEffect(() => {
@@ -278,6 +282,13 @@ export function CreationWorkspace({
       if (res.ok) setPlaces(res.places);
       else setPlacesError(res.error);
     });
+  const runResearch = () =>
+    startPlaces(async () => {
+      setPlacesError(null);
+      const res = await researchPlaces(gameId);
+      if (res.ok) setPlaces(res.places);
+      else setPlacesError(res.error);
+    });
 
   const togglePlace = (id: string) =>
     startPlaces(async () => {
@@ -390,6 +401,8 @@ export function CreationWorkspace({
               onFindMore={findMore}
               onApprove={approve}
             />
+          ) : activeStage === "research" ? (
+            <ResearchPanel places={places} busy={placesBusy} error={placesError} onResearch={runResearch} />
           ) : (
             <div className="overflow-y-auto p-5">
               <StagePlaceholder stageId={activeStage} />
@@ -399,7 +412,7 @@ export function CreationWorkspace({
 
         <div className="relative isolate hidden min-h-0 overflow-hidden rounded-lg border border-border bg-card lg:block">
           {/* Map controls: theme + landmark discovery */}
-          <div className="absolute right-2 top-2 z-10 flex flex-col gap-2">
+          <div className="absolute right-2 top-2 z-30 flex flex-col gap-2">
             <button
               type="button"
               onClick={() => setMapDark((v) => !v)}
@@ -452,7 +465,7 @@ export function CreationWorkspace({
 
           {/* Estimated walk for the chosen route */}
           {routeInfo?.durationS != null ? (
-            <div className="absolute left-2 top-2 z-10 rounded-md bg-card/90 px-2.5 py-1.5 text-xs font-medium text-foreground shadow-sm backdrop-blur">
+            <div className="absolute left-2 top-2 z-30 rounded-md bg-card/90 px-2.5 py-1.5 text-xs font-medium text-foreground shadow-sm backdrop-blur">
               <span className="inline-flex items-center gap-1.5">
                 <Footprints className="size-3.5 text-primary" />
                 ~{Math.max(1, Math.round(routeInfo.durationS / 60))} min on foot
@@ -467,7 +480,7 @@ export function CreationWorkspace({
 
           {/* Drop-a-pin instruction */}
           {addingPlace ? (
-            <div className="absolute left-1/2 top-2 z-10 -translate-x-1/2 rounded-md bg-card/95 px-3 py-1.5 text-xs font-medium text-foreground shadow-sm backdrop-blur">
+            <div className="absolute left-1/2 top-2 z-30 -translate-x-1/2 rounded-md bg-card/95 px-3 py-1.5 text-xs font-medium text-foreground shadow-sm backdrop-blur">
               Drag the pin and release to drop a new place ·{" "}
               <button type="button" onClick={cancelAddPlace} className="text-muted-foreground underline-offset-2 hover:text-foreground hover:underline">
                 Cancel
@@ -477,7 +490,7 @@ export function CreationWorkspace({
 
           {/* Landmark legend / count */}
           {showLandmarks ? (
-            <div className="absolute bottom-2 left-2 z-10 rounded-md bg-card/90 px-2.5 py-1.5 text-xs text-muted-foreground shadow-sm backdrop-blur">
+            <div className="absolute bottom-2 left-2 z-30 rounded-md bg-card/90 px-2.5 py-1.5 text-xs text-muted-foreground shadow-sm backdrop-blur">
               <span className="inline-flex items-center gap-1.5">
                 <span className="inline-block size-2.5 rounded-full border-2" style={{ borderColor: LANDMARK_TONE }} />
                 {landmarksBusy
@@ -492,7 +505,9 @@ export function CreationWorkspace({
           <MapCanvas
             mapStyle="mapbox://styles/mapbox/standard"
             initialViewState={center ? { longitude: center[1], latitude: center[0], zoom: 14 } : undefined}
-            style={{ width: "100%", height: "100%", borderRadius: 0, minHeight: 0 }}
+            // isolate: confine the markers' z-index INSIDE the map so they can never
+            // render above the controls/chips overlaid on top of it.
+            style={{ width: "100%", height: "100%", borderRadius: 0, minHeight: 0, isolation: "isolate" }}
             onLoad={(e) => {
               mapRef.current = e.target as unknown as MapInstance;
               applyPreset(mapDark);
@@ -681,6 +696,82 @@ export function CreationWorkspace({
   );
 }
 
+function ResearchPanel({
+  places,
+  busy,
+  error,
+  onResearch,
+}: {
+  places: UiPlace[];
+  busy: boolean;
+  error: string | null;
+  onResearch: () => void;
+}) {
+  const done = places.filter((p) => p.researched).length;
+  const pending = places.length - done;
+
+  return (
+    <>
+      <div className="flex shrink-0 items-center justify-between gap-3 border-b border-border px-5 py-4">
+        <h2 className="text-lg text-heading">Research</h2>
+        <span className="font-[family-name:var(--font-grotesk)] text-xs tabular-nums text-muted-foreground">
+          <b className="text-foreground">{done}</b>/{places.length} with cited facts
+        </span>
+      </div>
+
+      <div className="min-h-0 flex-1 overflow-y-auto p-3">
+        {places.length === 0 ? (
+          <p className="p-3 text-sm text-muted-foreground">Approve places first — research fills in cited facts for each.</p>
+        ) : (
+          <ul className="space-y-2">
+            {places.map((p) => (
+              <li key={p.id} className="rounded-lg border border-border p-3">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="min-w-0">
+                    <div className="text-sm font-medium text-heading">{p.name}</div>
+                    {p.facts && p.facts.length ? (
+                      <ul className="mt-1.5 space-y-1">
+                        {p.facts.map((f, i) => (
+                          <li key={i} className="text-xs leading-snug text-muted-foreground">
+                            • {f.text}{" "}
+                            {f.sourceUrl ? (
+                              <a href={f.sourceUrl} target="_blank" rel="noreferrer" className="text-primary underline-offset-2 hover:underline">
+                                source
+                              </a>
+                            ) : null}
+                          </li>
+                        ))}
+                      </ul>
+                    ) : (
+                      <p className="mt-1 text-xs text-muted-foreground">No cited facts yet.</p>
+                    )}
+                  </div>
+                  <span
+                    className={cn(
+                      "shrink-0 rounded-full px-2 py-0.5 text-[11px] font-medium",
+                      p.researched ? "bg-success/15 text-success" : "bg-muted text-muted-foreground",
+                    )}
+                  >
+                    {p.researched ? "researched" : "pending"}
+                  </span>
+                </div>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+
+      <div className="shrink-0 border-t border-border px-5 py-3">
+        {error ? <p className="mb-2 text-sm text-destructive">{error}</p> : null}
+        <Button onClick={onResearch} disabled={busy || pending === 0}>
+          <BookOpen className="size-4" />
+          {busy ? "Researching…" : pending > 0 ? `Research ${pending} place${pending === 1 ? "" : "s"}` : "All researched"}
+        </Button>
+      </div>
+    </>
+  );
+}
+
 function StagePlaceholder({ stageId }: { stageId: string }) {
   return (
     <div>
@@ -722,19 +813,9 @@ function PlacesPanel({
   onApprove: () => void;
 }) {
   const scouting = status === "scouting";
-  const approved = status === "researching" || isStageComplete(["places_review"], status);
   const over = selectedCount > targetSteps;
-
-  if (approved) {
-    return (
-      <div className="p-5">
-        <h2 className="text-lg text-heading">Places</h2>
-        <p className="mt-2 inline-flex items-center gap-1.5 text-sm text-success">
-          <Check className="size-4" /> {places.length} place{places.length === 1 ? "" : "s"} approved.
-        </p>
-      </div>
-    );
-  }
+  // Living pool: the list stays editable whenever you're on Places (even after
+  // approval) so you can come back to add/remove/research more.
 
   return (
     <>
@@ -796,7 +877,15 @@ function PlacesPanel({
                         disabled={busy}
                         className="flex flex-1 items-center justify-between gap-3 px-3 py-2 text-left"
                       >
-                        <span className={cn("text-sm", p.selected ? "font-medium text-primary" : "text-heading")}>{p.name}</span>
+                        <span className="flex min-w-0 items-center gap-1.5">
+                          {p.researched ? (
+                            <span
+                              title="Researched — has cited facts"
+                              className="inline-flex size-1.5 shrink-0 rounded-full bg-success"
+                            />
+                          ) : null}
+                          <span className={cn("truncate text-sm", p.selected ? "font-medium text-primary" : "text-heading")}>{p.name}</span>
+                        </span>
                         {typeof p.storyPotential === "number" ? (
                           <span className="font-[family-name:var(--font-grotesk)] text-xs tabular-nums text-muted-foreground">
                             {Math.round(p.storyPotential * 100)}%

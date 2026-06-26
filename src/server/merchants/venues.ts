@@ -67,10 +67,13 @@ export async function updateVenue(clerkId: string, venueId: string, patch: Parti
     })
     .where(eq(venues.id, venueId))
     .returning();
+  if (!updated) throw new NotFoundError("venue", venueId);
+  await recordAudit({ actorClerkId: clerkId, action: "venue.updated", entityType: "venue", entityId: venueId });
   return updated;
 }
 
 export async function removeVenue(clerkId: string, venueId: string): Promise<void> {
   await ownedVenue(clerkId, venueId);
   await db.delete(venues).where(eq(venues.id, venueId));
+  await recordAudit({ actorClerkId: clerkId, action: "venue.deleted", entityType: "venue", entityId: venueId });
 }

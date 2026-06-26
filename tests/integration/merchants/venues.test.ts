@@ -29,7 +29,11 @@ describe("venue accessors", () => {
   });
 
   it("rejects a non-owner", async () => {
-    const m = await createDraftMerchant(owner());
+    const o = owner();
+    const m = await createDraftMerchant(o);
+    const v = await addVenue(o, m.id, { name: "X", lat: 1, lng: 1 });
     await expect(addVenue("intruder", m.id, { name: "X", lat: 1, lng: 1 })).rejects.toBeInstanceOf(ForbiddenError);
+    await expect(updateVenue("intruder", v.id, { name: "Z" })).rejects.toBeInstanceOf(ForbiddenError);
+    await expect(removeVenue("intruder", v.id)).rejects.toBeInstanceOf(ForbiddenError);
   });
 });

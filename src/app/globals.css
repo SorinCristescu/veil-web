@@ -66,7 +66,7 @@
   --chart-5: #8c8ca1;
 
   /* sidebar */
-  --sidebar: #ffffff;
+  --sidebar: var(--background); /* match the dashboard surface on light */
   --sidebar-foreground: #4a4a68;
   --sidebar-primary: #0e0e2c;
   --sidebar-primary-foreground: #ecf1f4;
@@ -214,6 +214,13 @@
     font-weight: 400;
     line-height: 1.08;
   }
+}
+
+/* Dashboard shell: force Space Grotesk on everything (overrides the global
+   serif headings and any in-page font-serif/font-sans utilities). */
+.dash-grotesk,
+.dash-grotesk * {
+  font-family: var(--font-grotesk) !important;
 }
 
 /* Header intro reveal (delay supplied via --header-delay). */

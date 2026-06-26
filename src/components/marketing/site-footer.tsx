@@ -17,7 +17,7 @@ const FOOTER_GROUPS: {
     links: [
       {
         label: { en: "How it plays", ro: "Cum se joacă" },
-        href: "/#how-it-plays",
+        href: "/how-it-plays",
       },
       { label: { en: "Games", ro: "Jocuri" }, href: "/games" },
       {

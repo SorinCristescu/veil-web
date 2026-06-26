@@ -31,12 +31,16 @@ const NAV_LINKS = [
   { label: { en: "Become creator", ro: "Devino creator" }, href: "/studio" },
 ];
 
-// Bordered, link-styled control. `border-current` keeps the border the same
-// colour as the label (muted by default, primary on hover).
-// `border-current` makes the border follow the label colour. Light theme uses a
-// neutral gray (the default `--muted-foreground` is a lavender slate that reads
-// purple on the gold bg); dark theme keeps the muted token.
+// Sign in is the primary CTA: a filled pill in the theme's brand colour
+// (onyx in light, relic-gold in dark) with contrasting foreground text.
 const signInClass =
+  "hidden items-center rounded-full bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-all hover:-translate-y-0.5 hover:bg-primary/90 hover:shadow-[0_0_28px_-6px_var(--primary)] sm:inline-flex";
+
+// Dashboard (signed-in) stays a quieter bordered control. `border-current`
+// keeps the border the same colour as the label (muted by default, primary on
+// hover). Light theme uses a neutral gray (the default `--muted-foreground` is
+// a lavender slate that reads purple on the gold bg); dark keeps the muted token.
+const dashboardClass =
   "hidden items-center rounded-full border border-current px-4 py-2 text-sm font-medium text-[#8b8b8b] transition-colors hover:text-primary dark:hover:text-primary sm:inline-flex dark:text-muted-foreground";
 
 export function SiteHeader({ introDelay }: { introDelay?: number }) {
@@ -110,7 +114,7 @@ export function SiteHeader({ introDelay }: { introDelay?: number }) {
               <Link
                 href="/account"
                 className={cn(
-                  signInClass,
+                  dashboardClass,
                   "font-[family-name:var(--font-grotesk)]",
                 )}
               >
@@ -157,7 +161,7 @@ export function SiteHeader({ introDelay }: { introDelay?: number }) {
                   <SignedOut>
                     <Link
                       href="/sign-in"
-                      className="rounded-full border border-current px-4 py-2 text-sm font-medium text-[#8b8b8b] transition-colors hover:text-primary dark:hover:text-primary dark:text-muted-foreground"
+                      className="rounded-full bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-all hover:-translate-y-0.5 hover:bg-primary/90 hover:shadow-[0_0_28px_-6px_var(--primary)]"
                     >
                       {t({ en: "Sign in", ro: "Conectare" })}
                     </Link>

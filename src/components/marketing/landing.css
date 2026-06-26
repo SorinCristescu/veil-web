@@ -299,17 +299,17 @@
   gap: 11px;
   height: 54px;
   padding: 0 18px;
-  border-radius: 12px;
-  background: var(--onyx);
-  color: #fff;
-  border: 1px solid color-mix(in srgb, #fff 14%, transparent);
+  border-radius: var(--rad-pill);
+  background: var(--l-primary);
+  color: var(--l-primary-fg);
+  border: 1px solid transparent;
   transition:
     transform 0.15s ease,
     box-shadow 0.2s ease;
 }
 .veil-landing .badge:hover {
   transform: translateY(-2px);
-  box-shadow: var(--card-shadow);
+  box-shadow: var(--glow);
 }
 .veil-landing .badge svg {
   width: 26px;
@@ -1076,21 +1076,23 @@
   margin-left: auto;
   margin-right: auto;
 }
-/* Section titles styled exactly like the journey ("One playthrough · live")
-   title — same eyebrow + heading treatment, including its fixed dark-stage
-   colors. Applied to: world, features ("How it plays"), creator
-   ("The creator experience"), competitions ("This weekend · București"),
-   proof ("The city, so far"), faq ("Questions"). Competitions uses .comp/.wrap2
-   instead of .sec-head, so it is targeted by its #id directly. */
+/* Section heads styled like the Games catalog head (.cat-head): theme-aware
+   eyebrow (--helper) at 0.78rem with 18px below it, and a large serif title
+   (clamp matches .cat-head h1) with -0.01em tracking. The title COLOUR is left
+   untouched (the forced dark-stage #ecf1f4) per request. Applied to: world,
+   features ("How it plays"), creator ("The creator experience"), competitions
+   ("This weekend · București"), proof ("The city, so far"), faq ("Questions").
+   Competitions uses .comp/.wrap2 instead of .sec-head, so it is targeted by its
+   #id directly (the id selector outranks the .comp overrides below). */
 .veil-landing #world .sec-head .eyebrow,
 .veil-landing #features .sec-head .eyebrow,
 .veil-landing #creator .sec-head .eyebrow,
 .veil-landing #proof .sec-head .eyebrow,
 .veil-landing #faq .sec-head .eyebrow,
 .veil-landing #competitions .eyebrow {
-  color: #8c8ca1;
+  color: var(--helper);
   font-size: 0.78rem;
-  margin-bottom: 16px;
+  margin-bottom: 18px;
 }
 .veil-landing #world .sec-head h2,
 .veil-landing #features .sec-head h2,
@@ -1098,8 +1100,9 @@
 .veil-landing #faq .sec-head h2,
 .veil-landing #competitions h2 {
   color: #ecf1f4;
-  font-size: clamp(1.4rem, 3vw, 2rem);
-  margin-top: 8px;
+  font-size: clamp(2rem, 5vw, 3.4rem);
+  letter-spacing: -0.01em;
+  margin-top: 0;
 }
 .veil-landing .sec-head.center {
   text-align: center;

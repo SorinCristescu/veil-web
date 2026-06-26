@@ -111,7 +111,7 @@ export function CreatorSection() {
             </div>
           </div>
         </div>
-        <div style={{ textAlign: "center", marginTop: 26 }}>
+        <div style={{ textAlign: "center", marginTop: "clamp(72px, 11vh, 140px)" }}>
           <Link className="btn btn-primary reveal" href="/studio">
             {t({ en: "Open Creator Studio", ro: "Deschide Creator Studio" })}
           </Link>

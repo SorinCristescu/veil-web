@@ -13,6 +13,31 @@ export function gameStatusPill(status: string): { variant: PillVariant; label: s
       return { variant: "warn", label: "Changes asked" };
     case "unpublished":
       return { variant: "warn", label: "Unpublished" };
+    // AI creation pipeline (in-progress)
+    case "scouting":
+    case "places_review":
+      return { variant: "rev", label: "Finding places" };
+    case "researching":
+      return { variant: "rev", label: "Researching" };
+    case "routing":
+    case "route_review":
+      return { variant: "rev", label: "Routing" };
+    case "story":
+    case "story_review":
+      return { variant: "rev", label: "Writing story" };
+    case "steps":
+    case "steps_review":
+      return { variant: "rev", label: "Building steps" };
+    case "media":
+      return { variant: "rev", label: "Media" };
+    case "merchants":
+      return { variant: "rev", label: "Merchants" };
+    case "localizing":
+      return { variant: "rev", label: "Localizing" };
+    case "qa":
+      return { variant: "warn", label: "QA" };
+    case "ready":
+      return { variant: "ok", label: "Ready" };
     case "draft":
     default:
       return { variant: "rev", label: "Draft" };

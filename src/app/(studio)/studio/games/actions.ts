@@ -5,6 +5,48 @@ import { updateStep, type UpdateStepPatch } from "@/server/authoring/steps";
 import { createMediaUpload, confirmMediaUpload } from "@/server/media/media";
 import { setGameCover } from "@/server/authoring/cover";
 import { assertOwnsGame } from "@/server/authoring/ownership";
+import { createGame } from "@/server/authoring/games";
+import { initSpec } from "@/server/authoring/spec";
+import { runIntake, type RawBriefInput } from "@/server/ai/agents/intake";
+import { inngest } from "@/server/orchestration/client";
+
+export type CreateGameResult = { ok: true; gameId: string } | { ok: false; error: string };
+
+/**
+ * S0 Brief (START): creates the game, runs Intake to normalize the brief into
+ * spec.brief, advances to `scouting`, and fires the pipeline event. The Inngest
+ * send is best-effort so creation succeeds even if the dev worker isn't running.
+ */
+export async function createGameFromBrief(
+  input: RawBriefInput & { cityId: string },
+): Promise<CreateGameResult> {
+  try {
+    const user = await getCurrentUser();
+    if (!user) return { ok: false, error: "Not signed in" };
+    if (!input.cityId) return { ok: false, error: "Pick a city" };
+    if (!input.theme.trim()) return { ok: false, error: "Theme is required" };
+
+    const { gameId } = await createGame({
+      creatorClerkId: user.clerkId,
+      cityId: input.cityId,
+      title: input.title?.trim() || "Untitled game",
+      languageTags: input.languages,
+    });
+
+    const brief = await runIntake(input);
+    await initSpec(gameId, user.clerkId, brief, new Date().toISOString());
+
+    try {
+      await inngest.send({ name: "veil/game.run.requested", data: { specId: gameId } });
+    } catch {
+      // Pipeline worker may be offline in dev; the game is created and resumable.
+    }
+
+    return { ok: true, gameId };
+  } catch (err) {
+    return { ok: false, error: err instanceof Error ? err.message : "Failed to create game" };
+  }
+}
 
 export type SaveStepResult = { ok: true } | { ok: false; error: string };
 

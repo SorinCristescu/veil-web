@@ -49,6 +49,7 @@ export function VenuesStep({
 
   const patchActive = (patch: Partial<WizardVenue>) => {
     if (!active) return;
+    setError(null);
     // optimistic local update
     onVenuesChange(venues.map((v) => (v.id === active.id ? { ...v, ...patch } : v)));
     start(async () => {
@@ -69,6 +70,7 @@ export function VenuesStep({
 
   const remove = (id: string) =>
     start(async () => {
+      setError(null);
       const res = await removeVenueAction(id);
       if (!res.ok) return setError(res.error);
       onVenuesChange(toWizard(res.venues));
@@ -109,7 +111,17 @@ export function VenuesStep({
             <Field label="Address"><Input value={active.address} onChange={(e) => patchActive({ address: e.target.value })} placeholder="Str. Lipscani 55" /></Field>
             <Field label="Category"><Input value={active.category} onChange={(e) => patchActive({ category: e.target.value })} placeholder="café, bookshop…" /></Field>
             <Field label={`Radius · ${active.radiusM}m`}>
-              <Slider min={30} max={500} step={10} value={[active.radiusM]} onValueChange={([r]) => patchActive({ radiusM: r })} className="py-2.5" />
+              <Slider
+                min={30}
+                max={500}
+                step={10}
+                value={[active.radiusM]}
+                onValueChange={([r]) =>
+                  onVenuesChange(venues.map((v) => (v.id === activeId ? { ...v, radiusM: r } : v)))
+                }
+                onValueCommit={([r]) => patchActive({ radiusM: r })}
+                className="py-2.5"
+              />
             </Field>
             <Field label="Blurb"><Input value={active.blurb} onChange={(e) => patchActive({ blurb: e.target.value })} placeholder="A line players will see" /></Field>
           </div>

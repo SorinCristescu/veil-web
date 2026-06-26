@@ -298,3 +298,23 @@ export const checkpoints = pgTable(
     check("checkpoints_action_check", sql`${t.action} IN ('approved','edited','rejected','auto_approved','changes_requested')`),
   ],
 );
+
+// Platform-wide place knowledge base. Research a real place ONCE (keyed by its
+// stable OSM/Wikidata id) and reuse the cited dossier across every game + guide.
+// `key` is "osm:<id>" or "wd:<Qid>"; the dossier holds facts[]/features[]/imagery[].
+export const placeKnowledge = pgTable(
+  "place_knowledge",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    key: text("key").notNull().unique(),
+    osmId: text("osm_id"),
+    wikidataId: text("wikidata_id"),
+    name: text("name").notNull(),
+    lat: doublePrecision("lat"),
+    lng: doublePrecision("lng"),
+    dossier: jsonb("dossier").notNull(), // {facts[],features[],imagery[]}
+    source: text("source"),
+    researchedAt: timestamp("researched_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("place_knowledge_wikidata_idx").on(t.wikidataId)],
+);

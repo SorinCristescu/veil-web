@@ -318,3 +318,54 @@ export const placeKnowledge = pgTable(
   },
   (t) => [index("place_knowledge_wikidata_idx").on(t.wikidataId)],
 );
+
+// ── Merchant portal ───────────────────────────────────────────────────────
+export const merchants = pgTable(
+  "merchants",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    ownerClerkId: text("owner_clerk_id").notNull().unique(),
+    legalName: text("legal_name"),
+    vatId: text("vat_id"),
+    contactEmail: text("contact_email"),
+    contactPhone: text("contact_phone"),
+    status: text("status").notNull().default("draft"),
+    rejectionReason: text("rejection_reason"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    check(
+      "merchants_status_check",
+      sql`${t.status} IN ('draft','pending_review','approved','rejected','suspended')`,
+    ),
+  ],
+);
+
+export const venues = pgTable(
+  "venues",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    merchantId: uuid("merchant_id")
+      .notNull()
+      .references(() => merchants.id, { onDelete: "cascade" }),
+    name: text("name").notNull(),
+    address: text("address"),
+    lat: doublePrecision("lat").notNull(),
+    lng: doublePrecision("lng").notNull(),
+    geom: geographyPoint("geom").generatedAlwaysAs(
+      sql`ST_SetSRID(ST_MakePoint(lng, lat),4326)::geography`,
+    ),
+    radiusM: integer("radius_m").notNull().default(120),
+    category: text("category"),
+    blurb: text("blurb"),
+    languages: text("languages").array().notNull().default(["ro", "en"]),
+    status: text("status").notNull().default("draft"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    index("venues_merchant_idx").on(t.merchantId),
+    index("venues_geom_gix").using("gist", t.geom),
+    check("venues_status_check", sql`${t.status} IN ('draft','live','hidden')`),
+  ],
+);

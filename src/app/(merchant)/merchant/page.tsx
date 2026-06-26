@@ -1,56 +1,30 @@
-import { Button } from "@/components/ui/button";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { CountUp } from "@/components/marketing/effects";
-import { DashCard, KpiCard, KpiGrid, PageHead, StatusPill } from "@/components/dashboard/widgets";
+import { getCurrentUser } from "@/server/auth/roles";
+import { getMerchantForOwner } from "@/server/merchants/merchant";
+import { listVenues } from "@/server/merchants/venues";
+import { OnboardingWizard } from "@/components/merchant/onboarding-wizard";
+import { PendingScreen, ApprovedScreen } from "@/components/merchant/merchant-status-screens";
 
-const OFFERS = [
-  { title: "☕ Free espresso + bonus hint", attached: "The Lion's Gate", redemptions: 128 },
-  { title: "📖 10% off + time bonus", attached: "2 games", redemptions: 58 },
-];
+export default async function MerchantPage() {
+  const user = await getCurrentUser();
+  const merchant = user ? await getMerchantForOwner(user.clerkId) : null;
 
-const num = "font-[family-name:var(--font-grotesk)] tabular-nums";
+  if (merchant?.status === "pending_review") return <PendingScreen />;
+  if (merchant?.status === "approved") return <ApprovedScreen name={merchant.legalName ?? ""} />;
 
-export default function MerchantPage() {
+  const venues = merchant ? await listVenues(merchant.id) : [];
   return (
-    <>
-      <PageHead
-        eyebrow="Merchant Portal"
-        title="Cărturești Carusel"
-        subtitle="2 active offers · attached to 3 games"
-        actions={<Button>New offer</Button>}
-      />
-
-      <KpiGrid>
-        <KpiCard label="Redemptions · 30d" value={<CountUp end={186} />} delta="41" />
-        <KpiCard label="Foot traffic" value={<CountUp end={640} suffix="+" />} delta="12%" />
-        <KpiCard label="Offers live" value={<CountUp end={2} />} delta="ok" />
-        <KpiCard label="Avg. basket" value={<CountUp end={34} suffix=" lei" />} delta="6%" />
-      </KpiGrid>
-
-      <DashCard title="Active offers" padded={false}>
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead>Offer</TableHead>
-              <TableHead>Attached to</TableHead>
-              <TableHead>Redemptions</TableHead>
-              <TableHead className="text-right">Status</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {OFFERS.map((o) => (
-              <TableRow key={o.title}>
-                <TableCell className="font-serif text-heading">{o.title}</TableCell>
-                <TableCell className="text-xs text-muted-foreground">{o.attached}</TableCell>
-                <TableCell className={num}>{o.redemptions}</TableCell>
-                <TableCell className="text-right">
-                  <StatusPill variant="ok">Live</StatusPill>
-                </TableCell>
-              </TableRow>
-            ))}
-          </TableBody>
-        </Table>
-      </DashCard>
-    </>
+    <OnboardingWizard
+      identity={{
+        legalName: merchant?.legalName ?? "",
+        vatId: merchant?.vatId ?? "",
+        contactEmail: merchant?.contactEmail ?? "",
+        contactPhone: merchant?.contactPhone ?? "",
+      }}
+      venues={venues.map((v) => ({
+        id: v.id, name: v.name, address: v.address ?? "", coords: [v.lat, v.lng], radiusM: v.radiusM,
+        category: v.category ?? "", blurb: v.blurb ?? "", languages: v.languages,
+      }))}
+      rejectionReason={merchant?.status === "rejected" ? merchant.rejectionReason ?? null : null}
+    />
   );
 }

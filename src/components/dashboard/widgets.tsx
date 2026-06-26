@@ -28,12 +28,11 @@ export function PayoutBanner({
 }
 
 export function PageHead({
-  eyebrow,
   title,
   subtitle,
   actions,
 }: {
-  eyebrow: string;
+  eyebrow?: string;
   title: string;
   subtitle?: ReactNode;
   actions?: ReactNode;
@@ -41,9 +40,8 @@ export function PageHead({
   return (
     <div className="mb-6 flex flex-wrap items-end justify-between gap-5">
       <div>
-        <p className={cn(grotesk, "text-xs font-semibold uppercase tracking-[0.16em] text-primary")}>{eyebrow}</p>
-        <h1 className="mt-1.5 text-3xl">{title}</h1>
-        {subtitle ? <p className="mt-1.5 text-sm text-muted-foreground">{subtitle}</p> : null}
+        <h1 className="text-3xl">{title}</h1>
+        {subtitle ? <p className="mt-1.5 text-sm text-sidebar-foreground/60">{subtitle}</p> : null}
       </div>
       {actions ? <div className="flex gap-2.5">{actions}</div> : null}
     </div>
@@ -62,7 +60,7 @@ export function KpiCard({
   trend?: "up" | "down";
 }) {
   return (
-    <div className="rounded-lg border border-border bg-card p-[18px] shadow-[0_24px_60px_-30px_rgba(0,0,0,0.8)]">
+    <div className="rounded-lg border border-border bg-card p-[18px] shadow-[0_24px_60px_-30px_rgba(0,0,0,0.4)] dark:shadow-[0_24px_60px_-30px_rgba(0,0,0,0.8)]">
       <div className={cn(grotesk, "text-xs uppercase tracking-wide text-muted-foreground")}>{label}</div>
       <div className={cn(grotesk, "mt-2 text-3xl font-bold tracking-tight text-heading")}>{value}</div>
       {delta ? (
@@ -118,7 +116,7 @@ export function DashCard({
   children: ReactNode;
 }) {
   return (
-    <div className={cn("overflow-hidden rounded-lg border border-border bg-card shadow-[0_24px_60px_-30px_rgba(0,0,0,0.8)]", className)}>
+    <div className={cn("overflow-hidden rounded-lg border border-border bg-card shadow-[0_24px_60px_-30px_rgba(0,0,0,0.4)] dark:shadow-[0_24px_60px_-30px_rgba(0,0,0,0.8)]", className)}>
       {title || action ? (
         <div className="flex items-center justify-between border-b border-border px-[18px] py-4">
           <div>

@@ -7,6 +7,7 @@ import { DashCard, PageHead } from "@/components/dashboard/widgets";
 import { getCurrentUser } from "@/server/auth/roles";
 import { initialsFrom } from "@/lib/initials";
 import { SignOutButton } from "./sign-out-button";
+import { DeleteAccountButton } from "./delete-account-button";
 
 export default async function SettingsPage() {
   const [user, clerk] = await Promise.all([getCurrentUser(), currentUser()]);
@@ -18,7 +19,7 @@ export default async function SettingsPage() {
 
   return (
     <>
-      <PageHead eyebrow="Account" title="Settings" subtitle="Manage your account and preferences." />
+      <PageHead title="Account" subtitle="Manage your account and preferences." />
 
       <div className="grid grid-cols-1 gap-[18px] lg:grid-cols-2">
         <DashCard title="Account">
@@ -34,7 +35,7 @@ export default async function SettingsPage() {
           </div>
           <div className="mt-4 flex flex-wrap gap-2">
             {roles.map((r) => (
-              <Badge key={r} variant="secondary" className="capitalize">
+              <Badge key={r} variant="default" className="capitalize">
                 {r}
               </Badge>
             ))}
@@ -61,10 +62,17 @@ export default async function SettingsPage() {
         </DashCard>
       </div>
 
-      <div className="mt-[18px]">
+      <div className="mt-[18px] grid grid-cols-1 gap-[18px] lg:grid-cols-2">
         <DashCard title="Session">
           <p className="mb-4 text-sm text-muted-foreground">Sign out of your Veil account on this device.</p>
           <SignOutButton />
+        </DashCard>
+
+        <DashCard title="Danger zone" className="border-destructive/30">
+          <p className="mb-4 text-sm text-muted-foreground">
+            Permanently delete your account and all associated data. This cannot be undone.
+          </p>
+          <DeleteAccountButton />
         </DashCard>
       </div>
     </>

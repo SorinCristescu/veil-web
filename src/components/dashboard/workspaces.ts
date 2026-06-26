@@ -1,4 +1,4 @@
-import { MapPin, PencilRuler, Shield, Store, type LucideIcon } from "lucide-react";
+import { Compass, PencilRuler, Shield, Store, type LucideIcon } from "lucide-react";
 import type { Role } from "@/server/auth/sync";
 
 export type WorkspaceKey = "studio" | "play" | "merchant" | "admin";
@@ -13,7 +13,7 @@ export type Workspace = {
 };
 
 export const WORKSPACES: Workspace[] = [
-  { key: "play", label: "Player", href: "/account", icon: MapPin, roles: ["player", "creator", "merchant"] },
+  { key: "play", label: "Player", href: "/account", icon: Compass, roles: ["player", "creator", "merchant"] },
   { key: "studio", label: "Creator Studio", href: "/studio", icon: PencilRuler, roles: ["creator"] },
   { key: "merchant", label: "Merchant Portal", href: "/merchant", icon: Store, roles: ["merchant"] },
   { key: "admin", label: "Admin Console", href: "/admin", icon: Shield, roles: [] },

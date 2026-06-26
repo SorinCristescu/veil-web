@@ -18,14 +18,14 @@ export async function WorkspaceShell({ children }: { children: ReactNode }) {
   return (
     <TooltipProvider delayDuration={200}>
       <SidebarProvider>
-        <div className="flex min-h-dvh bg-background">
+        <div className="dash-grotesk flex min-h-dvh bg-background">
           <AppSidebar isAdmin={isAdmin} name={name} email={email} initials={initials} avatarUrl={avatarUrl} />
-          <div className="flex min-w-0 flex-1 flex-col">
-            <AppTopbar />
-            <main className="flex-1 px-6 py-8">
-              <div className="mx-auto w-full max-w-[1280px]">{children}</div>
-            </main>
-          </div>
+          <main className="min-w-0 flex-1 px-6 py-8">
+            <div className="mx-auto w-full max-w-[1280px]">
+              <AppTopbar />
+              {children}
+            </div>
+          </main>
         </div>
       </SidebarProvider>
     </TooltipProvider>

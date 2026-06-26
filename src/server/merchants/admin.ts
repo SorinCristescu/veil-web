@@ -43,17 +43,16 @@ export async function approveMerchant(merchantId: string, adminClerkId: string):
 }
 
 export async function rejectMerchant(merchantId: string, adminClerkId: string, reason: string): Promise<void> {
-  const [m] = await db
-    .update(merchants)
-    .set({ status: "rejected", rejectionReason: reason.trim() || "Rejected", updatedAt: new Date() })
-    .where(and(eq(merchants.id, merchantId), eq(merchants.status, "pending_review")))
-    .returning({ id: merchants.id });
-  if (!m) throw new NotFoundError("pending merchant", merchantId);
-  await recordAudit({
-    actorClerkId: adminClerkId,
-    action: "merchant.rejected",
-    entityType: "merchant",
-    entityId: merchantId,
-    metadata: { reason },
+  await db.transaction(async (tx) => {
+    const [m] = await tx
+      .update(merchants)
+      .set({ status: "rejected", rejectionReason: reason.trim() || "Rejected", updatedAt: new Date() })
+      .where(and(eq(merchants.id, merchantId), eq(merchants.status, "pending_review")))
+      .returning({ id: merchants.id });
+    if (!m) throw new NotFoundError("pending merchant", merchantId);
+    await recordAudit(
+      { actorClerkId: adminClerkId, action: "merchant.rejected", entityType: "merchant", entityId: merchantId, metadata: { reason } },
+      tx,
+    );
   });
 }

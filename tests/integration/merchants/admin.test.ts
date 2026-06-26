@@ -5,6 +5,7 @@ import { merchants, venues } from "@/server/db/schema";
 import { createDraftMerchant, updateMerchantIdentity, submitMerchant } from "@/server/merchants/merchant";
 import { addVenue } from "@/server/merchants/venues";
 import { approveMerchant, rejectMerchant, listPendingMerchants } from "@/server/merchants/admin";
+import { NotFoundError } from "@/server/authoring/errors";
 import { eq } from "drizzle-orm";
 
 beforeAll(async () => {
@@ -41,5 +42,12 @@ describe("admin review", () => {
     const m2 = await submitMerchant(o);
     expect(m2.status).toBe("pending_review");
     expect(m2.rejectionReason).toBeNull();
+  });
+
+  it("approve/reject throw on a non-pending merchant", async () => {
+    const { id } = await submittedMerchant();
+    await approveMerchant(id, "admin_1"); // now 'approved', no longer pending
+    await expect(approveMerchant(id, "admin_1")).rejects.toBeInstanceOf(NotFoundError);
+    await expect(rejectMerchant(id, "admin_1", "too late")).rejects.toBeInstanceOf(NotFoundError);
   });
 });

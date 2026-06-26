@@ -13,15 +13,25 @@ describe("upsertUserFromClerk", () => {
     await db.delete(users).where(eq(users.clerkId, "user_sync_1"));
   });
 
-  it("inserts a new user then updates role on repeat", async () => {
+  it("inserts a new user then adds roles on repeat", async () => {
     const first = await upsertUserFromClerk({ clerkId: "user_sync_1", displayName: "Ben" });
-    expect(first.role).toBe("player");
+    expect(first.roles).toEqual(["player"]);
+    expect(first.onboarded).toBe(false);
 
-    const second = await upsertUserFromClerk({ clerkId: "user_sync_1", role: "creator" });
+    const second = await upsertUserFromClerk({
+      clerkId: "user_sync_1",
+      roles: ["creator"],
+      onboarded: true,
+    });
     expect(second.id).toBe(first.id);
-    expect(second.role).toBe("creator");
+    // player is always retained; onboarded flips true.
+    expect(second.roles).toEqual(["player", "creator"]);
+    expect(second.onboarded).toBe(true);
 
     const [row] = await db.select().from(users).where(eq(users.clerkId, "user_sync_1"));
+    expect(row.roles).toEqual(["player", "creator"]);
+    // legacy single-role column tracks the representative (highest-priority) role.
     expect(row.role).toBe("creator");
+    expect(row.onboarded).toBe(true);
   });
 });

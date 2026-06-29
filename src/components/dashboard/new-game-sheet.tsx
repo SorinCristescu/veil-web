@@ -2,12 +2,11 @@
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { Plus } from "lucide-react";
+import { HelpCircle, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
-import { Slider } from "@/components/ui/slider";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
 } from "@/components/ui/select";
@@ -19,14 +18,26 @@ import { createGameFromBrief } from "@/app/(studio)/studio/games/actions";
 
 type Audience = "family" | "adults" | "tourists" | "locals";
 
+// Deferred brief inputs — collected later, at the phase/agent that actually reads
+// them, not here. Sent as safe defaults so the Brief validates and the Location
+// Scout (the only agent that runs now) has everything it needs:
+//   difficulty        → Build · Steps   (Puzzle Designer + Playtester)
+//   targetDurationMin → Build · Route   (Route Planner)
+//   languages         → Polish · Localize (Localizer)
+const DEFERRED_DEFAULTS = {
+  difficulty: 3,
+  targetDurationMin: 90,
+  languages: ["ro", "en"] as ("ro" | "en")[],
+};
+
 export function NewGameSheet({ cities }: { cities: Array<{ id: string; name: string }> }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [pending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
-  const [showAdvanced, setShowAdvanced] = useState(false);
+  const [showRefine, setShowRefine] = useState(false);
 
-  // form state
+  // form state — only what the Location Scout reads to find + select real places
   const [mode, setMode] = useState<"game" | "guide">("game");
   const [title, setTitle] = useState("");
   const [cityId, setCityId] = useState("");
@@ -34,25 +45,18 @@ export function NewGameSheet({ cities }: { cities: Array<{ id: string; name: str
   const [radiusM, setRadiusM] = useState("");
   const [theme, setTheme] = useState("");
   const [audience, setAudience] = useState<Audience>("tourists");
-  const [difficulty, setDifficulty] = useState(3);
   const [targetSteps, setTargetSteps] = useState(6);
-  const [targetDurationMin, setTargetDurationMin] = useState(90);
-  const [ro, setRo] = useState(true);
-  const [en, setEn] = useState(true);
-  const [tone, setTone] = useState("");
-  const [brandVoice, setBrandVoice] = useState("");
   const [mustInclude, setMustInclude] = useState("");
   const [avoid, setAvoid] = useState("");
-  const [seedNotes, setSeedNotes] = useState("");
 
   const cityName = cities.find((c) => c.id === cityId)?.name ?? "";
-  const languages = [...(ro ? ["ro"] : []), ...(en ? ["en"] : [])] as ("ro" | "en")[];
+  // Required to ground the Location Scout: where to search + the story lens.
+  const canSubmit = !!cityId && theme.trim().length > 0;
 
   function submit() {
     setError(null);
     if (!cityId) return setError("Pick a city");
     if (!theme.trim()) return setError("Theme is required");
-    if (languages.length === 0) return setError("Pick at least one language");
     startTransition(async () => {
       const res = await createGameFromBrief({
         mode,
@@ -63,15 +67,10 @@ export function NewGameSheet({ cities }: { cities: Array<{ id: string; name: str
         radiusM: radiusM ? Number(radiusM) : undefined,
         theme,
         audience,
-        difficulty,
         targetSteps,
-        targetDurationMin,
-        languages,
-        tone,
-        brandVoice,
         mustInclude: mustInclude ? mustInclude.split(",").map((s) => s.trim()).filter(Boolean) : undefined,
         avoid: avoid ? avoid.split(",").map((s) => s.trim()).filter(Boolean) : undefined,
-        seedNotes,
+        ...DEFERRED_DEFAULTS,
       });
       if (res.ok) {
         setOpen(false);
@@ -93,12 +92,17 @@ export function NewGameSheet({ cities }: { cities: Array<{ id: string; name: str
         <SheetHeader>
           <SheetTitle>New game brief</SheetTitle>
           <SheetDescription>
-            The crew uses this to find real places and draft your game. You stay the author — approve every step.
+            Just enough for the crew to find real places. You&apos;ll shape the route, story, and difficulty later —
+            each at the step where it matters.
           </SheetDescription>
         </SheetHeader>
 
+        <TooltipProvider delayDuration={150}>
         <div className="flex flex-col gap-4 px-4 pb-4">
-          <Field label="What are you building?">
+          <Field
+            label="What are you building?"
+            hint="Game = ordered steps & puzzles along a route. City guide = an unordered collection of cited places, with no route or time limit."
+          >
             <div className="grid grid-cols-2 gap-2">
               <ModeOption
                 label="Game"
@@ -115,11 +119,17 @@ export function NewGameSheet({ cities }: { cities: Array<{ id: string; name: str
             </div>
           </Field>
 
-          <Field label="Working title">
+          <Field
+            label="Working title"
+            hint="A name just for you to find this game in your dashboard — you can rename it anytime. Leave blank and the AI drafts one from the story. e.g. “The Spy Who Stayed”."
+          >
             <Input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Optional" />
           </Field>
 
-          <Field label="City *">
+          <Field
+            label="City *"
+            hint="Where the game is played. Sets the real map the AI searches for genuine landmarks. e.g. București."
+          >
             <Select value={cityId} onValueChange={setCityId}>
               <SelectTrigger><SelectValue placeholder="Select a city" /></SelectTrigger>
               <SelectContent>
@@ -129,20 +139,32 @@ export function NewGameSheet({ cities }: { cities: Array<{ id: string; name: str
           </Field>
 
           <div className="grid grid-cols-[1fr_120px] gap-3">
-            <Field label="Neighbourhood / area">
+            <Field
+              label="Neighbourhood / area"
+              hint="Centres the place search here. Leave blank to search around the city centre instead."
+            >
               <Input value={neighbourhood} onChange={(e) => setNeighbourhood(e.target.value)} placeholder="e.g. Lipscani" />
             </Field>
-            <Field label="Radius (m)">
+            <Field
+              label="Radius (m)"
+              hint="How far around the area (or city centre) to look for real places. Ranges 200m–3km; defaults to 800m."
+            >
               <Input type="number" value={radiusM} onChange={(e) => setRadiusM(e.target.value)} placeholder="800" />
             </Field>
           </div>
 
-          <Field label="Theme *">
+          <Field
+            label="Theme *"
+            hint="The lens the AI uses to pick which real nearby places fit your story — it ranks them by story potential for this theme. It never invents places, so theme and area should match. e.g. “Cold-War espionage”, “medieval legends”, “Belle Époque scandals”."
+          >
             <Input value={theme} onChange={(e) => setTheme(e.target.value)} placeholder="Cold-War espionage" />
           </Field>
 
           <div className="grid grid-cols-2 gap-3">
-            <Field label="Audience">
+            <Field
+              label="Audience"
+              hint="Shifts which places the scout selects, and the tone the game is later written in (family, adults, tourists, or locals)."
+            >
               <Select value={audience} onValueChange={(v) => setAudience(v as Audience)}>
                 <SelectTrigger><SelectValue /></SelectTrigger>
                 <SelectContent>
@@ -153,57 +175,50 @@ export function NewGameSheet({ cities }: { cities: Array<{ id: string; name: str
                 </SelectContent>
               </Select>
             </Field>
-            <Field label={`Difficulty · ${difficulty}`}>
-              <Slider min={1} max={5} step={1} value={[difficulty]} onValueChange={([v]) => setDifficulty(v)} className="py-2.5" />
-            </Field>
-          </div>
-
-          {mode === "game" ? (
-            <div className="grid grid-cols-2 gap-3">
-              <Field label="Target steps">
+            {mode === "game" ? (
+              <Field
+                label="Target steps"
+                hint="Roughly how many stops the game should have. The scout fetches about twice this many real candidates so you can pick the best. e.g. 6 stops ≈ a 60–90 min walk."
+              >
                 <Input type="number" value={targetSteps} onChange={(e) => setTargetSteps(Number(e.target.value) || 6)} />
               </Field>
-              <Field label="Duration (min)">
-                <Input type="number" value={targetDurationMin} onChange={(e) => setTargetDurationMin(Number(e.target.value) || 90)} />
-              </Field>
-            </div>
-          ) : (
+            ) : null}
+          </div>
+
+          {mode === "guide" ? (
             <p className="rounded-md border border-border bg-muted/30 px-3 py-2 text-xs text-muted-foreground">
               A guide is an unordered collection — no steps, route, or time limit. Scout places, research them, and keep
               adding more whenever you like.
             </p>
-          )}
-
-          <Field label="Languages">
-            <div className="flex gap-2">
-              <LangToggle code="RO" on={ro} onClick={() => setRo((v) => !v)} />
-              <LangToggle code="EN" on={en} onClick={() => setEn((v) => !v)} />
-            </div>
-          </Field>
+          ) : null}
 
           <button
             type="button"
-            onClick={() => setShowAdvanced((v) => !v)}
+            onClick={() => setShowRefine((v) => !v)}
             className="text-left text-sm font-medium text-primary"
           >
-            {showAdvanced ? "− Hide advanced" : "+ Advanced (tone, must-include, avoid)"}
+            {showRefine ? "− Hide place hints" : "+ Place hints (must-include, avoid)"}
           </button>
 
-          {showAdvanced ? (
+          {showRefine ? (
             <div className="flex flex-col gap-4 border-l-2 border-border pl-4">
-              <Field label="Tone"><Input value={tone} onChange={(e) => setTone(e.target.value)} placeholder="playful, eerie…" /></Field>
-              <Field label="Brand voice"><Input value={brandVoice} onChange={(e) => setBrandVoice(e.target.value)} placeholder="keeps narration on-brand" /></Field>
-              <Field label="Must-include (comma-separated)"><Input value={mustInclude} onChange={(e) => setMustInclude(e.target.value)} placeholder="Stavropoleos, CEC Palace" /></Field>
-              <Field label="Avoid (comma-separated)"><Input value={avoid} onChange={(e) => setAvoid(e.target.value)} placeholder="stairs, bars" /></Field>
-              <Field label="Notes for the crew"><Textarea value={seedNotes} onChange={(e) => setSeedNotes(e.target.value)} placeholder="Anything else to steer the build…" rows={3} /></Field>
+              <Field
+                label="Must-include (comma-separated)"
+                hint="Real places to keep if the scout finds them nearby. Use exact names. e.g. Stavropoleos Monastery, CEC Palace, Cărturești Carusel."
+              ><Input value={mustInclude} onChange={(e) => setMustInclude(e.target.value)} placeholder="Stavropoleos, CEC Palace" /></Field>
+              <Field
+                label="Avoid (comma-separated)"
+                hint="Things to steer away from — place types, hazards, or areas. e.g. stairs, bars, busy road crossings, nightlife strips."
+              ><Input value={avoid} onChange={(e) => setAvoid(e.target.value)} placeholder="stairs, bars" /></Field>
             </div>
           ) : null}
 
           {error ? <p className="text-sm text-destructive">{error}</p> : null}
         </div>
+        </TooltipProvider>
 
         <SheetFooter>
-          <Button onClick={submit} disabled={pending}>{pending ? "Creating…" : "Draft with AI"}</Button>
+          <Button onClick={submit} disabled={pending || !canSubmit}>{pending ? "Creating…" : "Draft with AI"}</Button>
           <SheetClose asChild><Button variant="outline" disabled={pending}>Cancel</Button></SheetClose>
         </SheetFooter>
       </SheetContent>
@@ -228,27 +243,37 @@ function ModeOption({ label, desc, on, onClick }: { label: string; desc: string;
   );
 }
 
-function Field({ label, children }: { label: string; children: React.ReactNode }) {
+function Field({ label, hint, children }: { label: string; hint?: string; children: React.ReactNode }) {
   return (
     <div className="flex flex-col gap-1.5">
-      <Label className="text-xs text-muted-foreground">{label}</Label>
+      <Label className="flex items-center gap-1 text-xs text-muted-foreground">
+        {label}
+        {hint ? <FieldHint text={hint} /> : null}
+      </Label>
       {children}
     </div>
   );
 }
 
-function LangToggle({ code, on, onClick }: { code: string; on: boolean; onClick: () => void }) {
+/** Small "?" affordance: shows a short explanation on hover, focus, or tap. */
+function FieldHint({ text }: { text: string }) {
   return (
-    <button
-      type="button"
-      onClick={onClick}
-      aria-pressed={on}
-      className={cn(
-        "rounded-full border px-3 py-1 text-xs font-medium transition-colors",
-        on ? "border-primary bg-primary text-primary-foreground" : "border-border text-muted-foreground hover:text-foreground",
-      )}
-    >
-      {code}
-    </button>
+    <Tooltip>
+      <TooltipTrigger asChild>
+        <button
+          type="button"
+          aria-label="What's this?"
+          className="inline-flex text-muted-foreground/60 transition-colors hover:text-primary focus-visible:text-primary focus-visible:outline-none"
+        >
+          <HelpCircle className="size-3.5" aria-hidden="true" />
+        </button>
+      </TooltipTrigger>
+      <TooltipContent
+        side="top"
+        className="max-w-[16rem] text-pretty leading-relaxed bg-primary text-primary-foreground [&>svg]:bg-primary [&>svg]:fill-primary"
+      >
+        {text}
+      </TooltipContent>
+    </Tooltip>
   );
 }

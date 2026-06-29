@@ -46,6 +46,8 @@ export async function generateStructured<T>(opts: {
   system: string;
   prompt: string;
   temperature?: number;
+  /** Hard ceiling so a stalled request can never hang an agent (default 45s). */
+  timeoutMs?: number;
 }): Promise<StructuredResult<T>> {
   const { tier, schema, system, prompt, temperature } = opts;
   const result = await generateObject({
@@ -54,6 +56,8 @@ export async function generateStructured<T>(opts: {
     system,
     prompt,
     temperature: temperature ?? 0,
+    maxRetries: 2,
+    abortSignal: AbortSignal.timeout(opts.timeoutMs ?? 45_000),
   });
   const usage = result.usage;
   return {

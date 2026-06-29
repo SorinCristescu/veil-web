@@ -50,6 +50,7 @@ export const briefSchema = z.object({
   mustInclude: z.array(z.string()).optional(),
   avoid: z.array(z.string()).optional(),
   startPoint: coord.optional(),
+  startPointName: z.string().optional(),
   endPoint: coord.optional(),
   title: z.string().optional(),
   seedNotes: z.string().optional(),
@@ -101,6 +102,61 @@ export const chatMessageSchema = z.object({
 });
 export type ChatMessage = z.infer<typeof chatMessageSchema>;
 
+/** Narrative slice (Build · Story): a cohesive story drafted over the route, one
+ *  beat per place (keyed by placeId). Written by the Narrative Designer agent. */
+export const narrativeBeatSchema = z.object({
+  placeId: z.string(),
+  beat: z.string(),
+  reveal: z.string().optional(),
+});
+export const narrativeSchema = z.object({
+  title: z.string(),
+  logline: z.string(),
+  synopsis: z.string(),
+  beats: z.array(narrativeBeatSchema).default([]),
+  themeTags: z.array(z.string()).default([]),
+  generatedAt: z.string().optional(),
+});
+export type Narrative = z.infer<typeof narrativeSchema>;
+
+/** Steps slice (Build · Steps): one location puzzle per stop, with the Playtester's
+ *  verdict. Written by the Puzzle Designer ↔ Playtester critic loop. */
+export const stepPlaytestSchema = z.object({
+  solvable: z.boolean(),
+  ambiguity: z.number(),
+  difficulty: z.number(),
+  iterations: z.number().int(),
+  notes: z.array(z.string()).default([]),
+});
+export const gameStepSchema = z.object({
+  id: z.string(),
+  placeId: z.string(),
+  clue: z.string(),
+  answer: z.string(),
+  acceptedAnswers: z.array(z.string()).default([]),
+  hints: z.array(z.string()).default([]),
+  difficulty: z.number().optional(),
+  playtest: stepPlaytestSchema.optional(),
+});
+export type GameStep = z.infer<typeof gameStepSchema>;
+
+/** QA slice (Ship · QA): the readiness gate over the whole game. Deterministic
+ *  checks + an LLM safety/coherence review. Blocking issues stop submission. */
+export const qaCheckSchema = z.object({
+  key: z.string(),
+  label: z.string(),
+  status: z.enum(["pass", "warn", "fail"]),
+  detail: z.string().optional(),
+});
+export const qaReportSchema = z.object({
+  checks: z.array(qaCheckSchema).default([]),
+  blockingIssues: z.array(z.string()).default([]),
+  readiness: z.number(),
+  ready: z.boolean(),
+  generatedAt: z.string().optional(),
+});
+export type QaReport = z.infer<typeof qaReportSchema>;
+
 export const budgetSchema = z.object({
   tokens: z.number().default(0),
   usd: z.number().default(0),
@@ -120,6 +176,9 @@ export const gameSpecSchema = z.object({
   updatedAt: z.string(),
   brief: briefSchema.optional(),
   places: z.array(placeDossierSchema).default([]),
+  narrative: narrativeSchema.optional(),
+  steps: z.array(gameStepSchema).optional(),
+  qa: qaReportSchema.optional(),
   /** Keys of every POI ever surfaced by the Scout, so "find more" never repeats one. */
   seenPlaces: z.array(z.string()).default([]),
   chat: z.array(chatMessageSchema).default([]),

@@ -44,6 +44,18 @@ export default async function GameWorkspacePage({ params }: { params: Promise<{ 
           imageUrl: p.imagery?.find((i) => i.url)?.url,
         })),
         targetSteps: spec.brief?.targetSteps ?? 6,
+        build: {
+          difficulty: spec.brief?.difficulty ?? 3,
+          targetDurationMin: spec.brief?.targetDurationMin ?? 90,
+          tone: spec.brief?.tone ?? "",
+          brandVoice: spec.brief?.brandVoice ?? "",
+        },
+        startPoint: spec.brief?.startPoint
+          ? { coords: spec.brief.startPoint, name: spec.brief.startPointName ?? "Start" }
+          : null,
+        narrative: spec.narrative ?? null,
+        steps: spec.steps ?? null,
+        qa: spec.qa ?? null,
         chat: spec.chat ?? [],
         budgetUsd: spec.budget?.usd ?? 0,
       }

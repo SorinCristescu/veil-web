@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -33,6 +33,7 @@ export function DeleteGameButton({
   compact?: boolean;
 }) {
   const router = useRouter();
+  const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [busy, startDelete] = useTransition();
@@ -41,11 +42,18 @@ export function DeleteGameButton({
     setError(null);
     startDelete(async () => {
       const res = await deleteGame(gameId);
-      if (res.ok) {
-        router.push("/studio");
-        router.refresh();
-      } else {
+      if (!res.ok) {
         setError(res.error);
+        return;
+      }
+      // Always close the modal on success. From a game's own page, leave for the
+      // dashboard; from the dashboard list, just refresh so the row drops out — a
+      // same-route push there leaves the transition pending forever ("Deleting…").
+      setOpen(false);
+      if (pathname.startsWith("/studio/games/")) {
+        router.push("/studio");
+      } else {
+        router.refresh();
       }
     });
   }

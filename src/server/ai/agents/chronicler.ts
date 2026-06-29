@@ -26,7 +26,10 @@ export function isResearched(p: PlaceDossier): boolean {
  * is safe to re-run after the creator adds more places (game or guide mode). On
  * completion advances the mode tail: a game → `routing` (Build), a guide → `ready`.
  */
-export async function runChronicler(gameId: string, opts: { advance?: boolean } = {}): Promise<void> {
+export async function runChronicler(
+  gameId: string,
+  opts: { advance?: boolean; onlyIds?: string[] } = {},
+): Promise<void> {
   const spec = await readSpecUnsafe(gameId);
   if (!spec) throw new Error("Chronicler: spec missing");
   const city = spec.brief?.city ?? "";
@@ -38,52 +41,57 @@ export async function runChronicler(gameId: string, opts: { advance?: boolean } 
   let reused = 0;
   const nowIso = new Date().toISOString();
 
+  // Target = unresearched places, optionally narrowed to a chosen subset.
+  const onlyIds = opts.onlyIds ? new Set(opts.onlyIds) : null;
+  const isTarget = (p: PlaceDossier) => !isResearched(p) && (!onlyIds || onlyIds.has(p.id));
+
   // Shared knowledge base: reuse dossiers already researched for these real places
   // in ANY game/guide — so we never re-research (and re-pay for) the same place.
   const targetKeys = places
-    .filter((p) => !isResearched(p))
+    .filter(isTarget)
     .map((p) => keyForRefs(p.refs))
     .filter((k): k is string => !!k);
   const cache = await getKnowledge(targetKeys);
 
-  const enriched: PlaceDossier[] = [];
-  for (const p of places) {
-    if (isResearched(p)) {
-      enriched.push(p); // already done — never re-research (idempotent)
-      continue;
-    }
+  // Research one place: cache → fetch → LLM → cache write. NEVER throws — returns
+  // the enriched place (or the original untouched on miss/failure).
+  async function researchOne(p: PlaceDossier): Promise<{
+    place: PlaceDossier;
+    tokensIn: number;
+    tokensOut: number;
+    modelId: string;
+    reused: boolean;
+  }> {
     const key = keyForRefs(p.refs);
 
     // 1) Cache hit — reuse the shared dossier, zero LLM/API cost.
     const known = key ? cache.get(key) : undefined;
     if (known && (known.facts?.length ?? 0) > 0) {
-      reused++;
-      enriched.push({
-        ...p,
-        facts: known.facts,
-        features: known.features?.length ? known.features : p.features,
-        imagery: known.imagery?.length ? known.imagery : p.imagery,
-        verification: "data_verified",
-      });
-      continue;
+      return {
+        place: {
+          ...p,
+          facts: known.facts,
+          features: known.features?.length ? known.features : p.features,
+          imagery: known.imagery?.length ? known.imagery : p.imagery,
+          verification: "data_verified",
+        },
+        tokensIn: 0,
+        tokensOut: 0,
+        modelId: "",
+        reused: true,
+      };
     }
 
-    // 2) Miss — research it, then write the dossier back to the shared KB.
-    const found = await fetchPlaceFacts({ name: p.name, city });
-    if (!found?.extract) {
-      enriched.push(p);
-      continue;
-    }
+    // 2) Miss — research it, then best-effort write the dossier back to the KB.
     try {
+      const found = await fetchPlaceFacts({ name: p.name, city });
+      if (!found?.extract) return { place: p, tokensIn: 0, tokensOut: 0, modelId: "", reused: false };
       const { object, usage, modelId: mid } = await generateStructured({
         tier: "haiku",
         schema: distillSchema,
         system: CHRONICLER_SYSTEM,
         prompt: `Place: ${p.name}${found.description ? ` — ${found.description}` : ""}\n\nExtract:\n${found.extract}`,
       });
-      tokensIn += usage.inputTokens ?? 0;
-      tokensOut += usage.outputTokens ?? 0;
-      modelId = mid;
       const source = { kind: "wikipedia" as const, ref: found.sourceUrl, retrievedAt: nowIso };
       const facts = object.facts.map((f) => ({
         text: f.text,
@@ -92,23 +100,50 @@ export async function runChronicler(gameId: string, opts: { advance?: boolean } 
         verification: "data_verified" as const,
       }));
       const imagery = found.imageUrl ? [{ provider: "wikipedia" as const, url: found.imageUrl }] : p.imagery ?? [];
-      enriched.push({ ...p, facts, imagery, verification: "data_verified" });
       if (key) {
-        await putKnowledge({
-          key,
-          osmId: p.refs?.osmId,
-          wikidataId: p.refs?.wikidataId,
-          name: p.name,
-          lat: p.coords[0],
-          lng: p.coords[1],
-          dossier: { facts, features: p.features, imagery },
-          source: "wikipedia",
-        });
+        try {
+          await putKnowledge({
+            key,
+            osmId: p.refs?.osmId,
+            wikidataId: p.refs?.wikidataId,
+            name: p.name,
+            lat: p.coords[0],
+            lng: p.coords[1],
+            dossier: { facts, features: p.features, imagery },
+            source: "wikipedia",
+          });
+        } catch {
+          // KB write is best-effort — never block the place on a cache miss.
+        }
       }
+      return {
+        place: { ...p, facts, imagery, verification: "data_verified" },
+        tokensIn: usage.inputTokens ?? 0,
+        tokensOut: usage.outputTokens ?? 0,
+        modelId: mid,
+        reused: false,
+      };
     } catch {
-      enriched.push(p); // leave unresearched; a later re-run can retry
+      return { place: p, tokensIn: 0, tokensOut: 0, modelId: "", reused: false };
     }
   }
+
+  // Process the targets concurrently (capped), so one slow place can't stall the
+  // rest and the whole pass finishes promptly. Non-targets pass through untouched.
+  const LIMIT = 5;
+  const targets = places.filter(isTarget);
+  const byId = new Map<string, PlaceDossier>();
+  for (let i = 0; i < targets.length; i += LIMIT) {
+    const results = await Promise.all(targets.slice(i, i + LIMIT).map(researchOne));
+    for (const r of results) {
+      byId.set(r.place.id, r.place);
+      tokensIn += r.tokensIn;
+      tokensOut += r.tokensOut;
+      if (r.modelId) modelId = r.modelId;
+      if (r.reused) reused++;
+    }
+  }
+  const enriched: PlaceDossier[] = places.map((p) => byId.get(p.id) ?? p);
 
   await writeSpecSlice(gameId, { places: enriched });
   // Mode tail (pipeline run only): a game proceeds to Build (routing); a guide is

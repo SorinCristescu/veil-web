@@ -7,11 +7,14 @@ import { readSpec, writeSpecSlice, appendAgentRun, appendCheckpoint, setStage } 
 import { approveCandidatePlaces, mirrorCandidatePlaces } from "@/server/authoring/places";
 import { runLocationScout } from "@/server/ai/agents/location-scout";
 import { runChronicler } from "@/server/ai/agents/chronicler";
+import { runNarrativeDesigner } from "@/server/ai/agents/narrative-designer";
+import { runStepsmith } from "@/server/ai/agents/stepsmith";
+import { runQaGate } from "@/server/ai/agents/qa-gate";
 import { fetchPoisInBbox } from "@/server/ai/connectors/overpass";
 import { deleteGameForCreator } from "@/server/authoring/delete-game";
 import { assertOwnsGame } from "@/server/authoring/ownership";
 import { inngest } from "@/server/orchestration/client";
-import type { ChatMessage, PlaceDossier } from "@/server/ai/spec";
+import type { ChatMessage, GameStep, Narrative, PlaceDossier, QaReport } from "@/server/ai/spec";
 
 export interface UiFact {
   text: string;
@@ -155,6 +158,57 @@ export async function removePlace(gameId: string, placeId: string): Promise<Plac
   }
 }
 
+/** Persist a new top-to-bottom order for the places (the route sequence). */
+export async function reorderPlaces(gameId: string, orderedIds: string[]): Promise<PlacesResult> {
+  try {
+    const user = await getCurrentUser();
+    if (!user) return { ok: false, error: "Not signed in" };
+    await assertOwnsGame(gameId, user.clerkId);
+    const spec = await readSpec(gameId, user.clerkId);
+    if (!spec) return { ok: false, error: "No brief yet" };
+    const byId = new Map((spec.places ?? []).map((p) => [p.id, p]));
+    const ordered = orderedIds.map((id) => byId.get(id)).filter((p): p is PlaceDossier => !!p);
+    // Keep any places not present in orderedIds (safety) at the end, original order.
+    const seen = new Set(orderedIds);
+    const rest = (spec.places ?? []).filter((p) => !seen.has(p.id));
+    const places = [...ordered, ...rest];
+    const updated = await writeSpecSlice(gameId, { places });
+    await mirrorCandidatePlaces(gameId, places);
+    return { ok: true, places: uiPlaces(updated) };
+  } catch (err) {
+    return { ok: false, error: err instanceof Error ? err.message : "Reorder failed" };
+  }
+}
+
+export interface UiStartPoint {
+  coords: [number, number];
+  name: string;
+}
+export type StartPointResult = { ok: true; startPoint: UiStartPoint | null } | { ok: false; error: string };
+
+/** Set / move / rename the game's starting point (stored on the brief, not a step). */
+export async function updateStartPoint(
+  gameId: string,
+  patch: { coords?: [number, number]; name?: string },
+): Promise<StartPointResult> {
+  try {
+    const user = await getCurrentUser();
+    if (!user) return { ok: false, error: "Not signed in" };
+    await assertOwnsGame(gameId, user.clerkId);
+    const spec = await readSpec(gameId, user.clerkId);
+    if (!spec?.brief) return { ok: false, error: "No brief yet" };
+    const startPoint = patch.coords ?? spec.brief.startPoint;
+    if (!startPoint) return { ok: false, error: "No start point to update" };
+    const startPointName =
+      patch.name !== undefined ? patch.name.trim() || "Start" : spec.brief.startPointName ?? "Start";
+    const brief = { ...spec.brief, startPoint, startPointName };
+    await writeSpecSlice(gameId, { brief });
+    return { ok: true, startPoint: { coords: startPoint, name: startPointName } };
+  } catch (err) {
+    return { ok: false, error: err instanceof Error ? err.message : "Failed to set start point" };
+  }
+}
+
 /** Rename a place (used for manually-dropped pins). */
 export async function renamePlace(gameId: string, placeId: string, name: string): Promise<PlacesResult> {
   try {
@@ -187,16 +241,118 @@ export async function deleteGame(gameId: string): Promise<GateResult> {
 
 /** Research the unverified places (Chronicler, incremental). Re-runnable; never re-does
  *  already-researched places, and does NOT advance the game's status. */
-export async function researchPlaces(gameId: string): Promise<PlacesResult> {
+export async function researchPlaces(gameId: string, placeIds?: string[]): Promise<PlacesResult> {
   try {
     const user = await getCurrentUser();
     if (!user) return { ok: false, error: "Not signed in" };
     await assertOwnsGame(gameId, user.clerkId);
-    await runChronicler(gameId, { advance: false });
+    await runChronicler(gameId, { advance: false, onlyIds: placeIds });
     const spec = await readSpec(gameId, user.clerkId);
     return { ok: true, places: uiPlaces(spec) };
   } catch (err) {
     return { ok: false, error: err instanceof Error ? err.message : "Research failed" };
+  }
+}
+
+/** Build-phase inputs collected just-in-time when the creator enters the Build phase.
+ *  These feed agents not yet wired (Route Planner, Puzzle Designer/Playtester, Narrative
+ *  Designer); we persist them into the brief now so they're ready when those stages run. */
+export interface UpdateBriefInput {
+  targetDurationMin?: number;
+  difficulty?: number;
+  tone?: string;
+  brandVoice?: string;
+}
+
+/** Patch the deferred Build-phase fields onto the existing brief (shallow merge). Human-only. */
+export async function updateBrief(gameId: string, patch: UpdateBriefInput): Promise<GateResult> {
+  try {
+    const user = await getCurrentUser();
+    if (!user) return { ok: false, error: "Not signed in" };
+    await assertOwnsGame(gameId, user.clerkId);
+    const spec = await readSpec(gameId, user.clerkId);
+    if (!spec?.brief) return { ok: false, error: "No brief yet" };
+    const brief = {
+      ...spec.brief,
+      ...(patch.targetDurationMin != null ? { targetDurationMin: patch.targetDurationMin } : {}),
+      ...(patch.difficulty != null ? { difficulty: patch.difficulty } : {}),
+      tone: patch.tone?.trim() || spec.brief.tone,
+      brandVoice: patch.brandVoice?.trim() || spec.brief.brandVoice,
+    };
+    await writeSpecSlice(gameId, { brief });
+    return { ok: true };
+  } catch (err) {
+    return { ok: false, error: err instanceof Error ? err.message : "Failed to save" };
+  }
+}
+
+export type NarrativeResult = { ok: true; narrative: Narrative } | { ok: false; error: string };
+
+/** Draft (or regenerate) the game's story over the chosen route. Runs the Narrative
+ *  Designer agent and advances the game to `story_review`. Human-triggered. */
+export async function draftNarrative(gameId: string): Promise<NarrativeResult> {
+  try {
+    const user = await getCurrentUser();
+    if (!user) return { ok: false, error: "Not signed in" };
+    await assertOwnsGame(gameId, user.clerkId);
+    await runNarrativeDesigner(gameId);
+    const spec = await readSpec(gameId, user.clerkId);
+    if (!spec?.narrative) return { ok: false, error: "No narrative produced" };
+    return { ok: true, narrative: spec.narrative };
+  } catch (err) {
+    return { ok: false, error: err instanceof Error ? err.message : "Story draft failed" };
+  }
+}
+
+export type StepsResult = { ok: true; steps: GameStep[] } | { ok: false; error: string };
+
+/** Generate (or regenerate) the per-stop puzzles via the Puzzle Designer ↔ Playtester
+ *  critic loop. Advances the game to `steps_review`. Human-triggered; can be slow. */
+export async function generateSteps(gameId: string): Promise<StepsResult> {
+  try {
+    const user = await getCurrentUser();
+    if (!user) return { ok: false, error: "Not signed in" };
+    await assertOwnsGame(gameId, user.clerkId);
+    await runStepsmith(gameId);
+    const spec = await readSpec(gameId, user.clerkId);
+    if (!spec?.steps?.length) return { ok: false, error: "No steps produced" };
+    return { ok: true, steps: spec.steps };
+  } catch (err) {
+    return { ok: false, error: err instanceof Error ? err.message : "Step generation failed" };
+  }
+}
+
+export type QaResult = { ok: true; qa: QaReport } | { ok: false; error: string };
+
+/** Run the QA / readiness gate over the whole game. Advances to `ready` only when
+ *  there are no blocking issues. Human-triggered. */
+export async function runQa(gameId: string): Promise<QaResult> {
+  try {
+    const user = await getCurrentUser();
+    if (!user) return { ok: false, error: "Not signed in" };
+    await assertOwnsGame(gameId, user.clerkId);
+    await runQaGate(gameId);
+    const spec = await readSpec(gameId, user.clerkId);
+    if (!spec?.qa) return { ok: false, error: "No QA report produced" };
+    return { ok: true, qa: spec.qa };
+  } catch (err) {
+    return { ok: false, error: err instanceof Error ? err.message : "QA failed" };
+  }
+}
+
+/** Submit a ready game to admin review. Gated on QA readiness. Human-only. */
+export async function submitForReview(gameId: string): Promise<GateResult> {
+  try {
+    const user = await getCurrentUser();
+    if (!user) return { ok: false, error: "Not signed in" };
+    await assertOwnsGame(gameId, user.clerkId);
+    const spec = await readSpec(gameId, user.clerkId);
+    if (!spec?.qa?.ready) return { ok: false, error: "Pass the readiness check before submitting." };
+    await setStage(gameId, "in_review", "submit");
+    await appendCheckpoint({ gameId, gate: "qa", actor: user.clerkId, action: "approved" });
+    return { ok: true };
+  } catch (err) {
+    return { ok: false, error: err instanceof Error ? err.message : "Submit failed" };
   }
 }
 

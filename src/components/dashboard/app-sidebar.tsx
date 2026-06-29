@@ -5,7 +5,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { motion } from "motion/react";
-import { Bell } from "lucide-react";
+import { Bell, BookText } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { SidebarBody, SidebarLink, useSidebar } from "@/components/ui/sidebar";
 import { cn } from "@/lib/utils";
@@ -33,6 +33,7 @@ export function AppSidebar({
   const active = workspaceForPath(pathname);
   const settingsActive = pathname.startsWith("/settings");
   const notificationsActive = pathname.startsWith("/notifications");
+  const docsActive = pathname.startsWith("/docs");
   const { open, animate, setOpen } = useSidebar();
   // Only collapse on click when the mobile overlay is in use. On desktop the
   // rail's open state is hover-driven, so forcing it closed on navigation makes
@@ -82,6 +83,15 @@ export function AppSidebar({
     />
   );
 
+  const docsLink = (
+    <SidebarLink
+      onClick={close}
+      active={docsActive}
+      className={cn("px-1.5 transition-colors", docsActive ? activeRow : inactiveRow)}
+      link={{ label: "Docs", href: "/docs", icon: <BookText className="size-6 shrink-0 md:size-[22px]" /> }}
+    />
+  );
+
   return (
     <SidebarBody className="justify-between gap-6 md:sticky md:top-0 md:h-dvh md:border-r md:border-border md:dark:border-sidebar-border">
       <div className="flex flex-1 flex-col overflow-x-hidden">
@@ -118,6 +128,7 @@ export function AppSidebar({
               </Fragment>
             );
           })}
+          {docsLink}
         </nav>
       </div>
 

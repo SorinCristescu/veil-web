@@ -1,0 +1,1100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Veil — Reveal the city</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Hedvig+Letters+Sans&family=Hedvig+Letters+Serif&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<style>
+/* ============================================================= VEIL TOKENS */
+:root{
+  --ink:#0A0B14; --onyx:#0E0E2C; --relic:#D9AC55; --dorian:#ECF1F4;
+  --slate:#4A4A68; --lightslate:#8C8CA1; --peach:#F3D9DA;
+  --success:#06CF9F; --warning:#E8973A; --error:#FD5B82;
+  --serif:'Hedvig Letters Serif',Georgia,'Times New Roman',serif;
+  --sans:'Hedvig Letters Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif;
+  --grotesk:'Space Grotesk',var(--sans);
+  --maxw:1280px; --rad:10px; --rad-pill:999px;
+  /* DARK (default — the dark the city hides in) */
+  --bg:var(--ink); --surface:#0E0E2C; --surface-2:#13142e; --fg:var(--dorian);
+  --heading:var(--dorian); --helper:var(--lightslate);
+  --primary:var(--relic); --primary-fg:#0A0B14;
+  --border:color-mix(in srgb, var(--dorian) 12%, transparent);
+  --border-strong:color-mix(in srgb, var(--dorian) 22%, transparent);
+  --ring:var(--relic);
+  --card-shadow:0 24px 60px -28px rgba(0,0,0,.8);
+  --glow:0 0 60px -10px color-mix(in srgb,var(--relic) 60%, transparent);
+  --scrim:rgba(10,11,20,.7);
+}
+html.light{
+  --bg:#D9AC55; --surface:#E2BA6B; --surface-2:#E7C277; --fg:#0E0E2C;
+  --heading:#0E0E2C; --helper:#5b4a24;
+  --primary:#0E0E2C; --primary-fg:#ECF1F4;
+  --border:color-mix(in srgb, #0E0E2C 16%, transparent);
+  --border-strong:color-mix(in srgb, #0E0E2C 30%, transparent);
+  --ring:#0E0E2C;
+  --card-shadow:0 18px 46px -22px rgba(14,14,44,.5);
+  --glow:0 18px 46px -22px rgba(14,14,44,.45);
+  --scrim:rgba(217,172,85,.55);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0; background:var(--bg); color:var(--fg);
+  font-family:var(--sans); font-size:1.0625rem; line-height:1.5;
+  -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility;
+  font-variant-numeric:tabular-nums; overflow-x:hidden;
+  transition:background .4s ease,color .4s ease;
+}
+h1,h2,h3{font-family:var(--serif); color:var(--heading); line-height:1.08; font-weight:400; margin:0;}
+.num,.tab{font-variant-numeric:tabular-nums}
+a{color:inherit;text-decoration:none}
+img{max-width:100%;display:block}
+.wrap{max-width:var(--maxw); margin:0 auto; padding:0 24px}
+.eyebrow{font-family:var(--grotesk); font-size:.75rem; letter-spacing:.18em; text-transform:uppercase; color:var(--primary); font-weight:600;}
+html.light .eyebrow{color:var(--onyx)}
+.muted{color:var(--helper)}
+section{position:relative}
+/* ---- buttons ---- */
+.btn{display:inline-flex; align-items:center; gap:.5rem; height:48px; padding:0 22px; border-radius:var(--rad);
+  font-family:var(--grotesk); font-weight:600; font-size:.95rem; cursor:pointer; border:1px solid transparent;
+  transition:transform .15s ease, opacity .2s ease, background .2s ease, border-color .2s ease; white-space:nowrap;}
+.btn:focus-visible{outline:2px solid var(--ring); outline-offset:3px}
+.btn-primary{background:var(--primary); color:var(--primary-fg)}
+.btn-primary:hover{transform:translateY(-2px); box-shadow:var(--glow)}
+.btn-ghost{background:transparent; color:var(--fg); border-color:var(--border-strong)}
+.btn-ghost:hover{border-color:var(--primary); color:var(--primary)}
+html.light .btn-ghost:hover{color:var(--onyx)}
+.link-quiet{font-family:var(--grotesk); font-weight:500; font-size:.95rem; color:var(--helper); display:inline-flex; align-items:center; gap:7px;}
+.link-quiet:hover{color:var(--primary)}
+.creator-link .arr{display:inline-block; animation:arrnudge 1.6s ease-in-out infinite}
+.creator-link:hover .arr{transform:translateX(8px); animation:none; transition:transform .25s ease}
+@keyframes arrnudge{0%,100%{transform:translateX(0)}50%{transform:translateX(6px)}}
+/* ---- app store badges ---- */
+.badge{display:inline-flex; align-items:center; gap:11px; height:54px; padding:0 18px; border-radius:12px;
+  background:var(--onyx); color:#fff; border:1px solid color-mix(in srgb,#fff 14%, transparent); transition:transform .15s ease, box-shadow .2s ease;}
+html.light .badge{background:#0E0E2C; color:#fff}
+.badge:hover{transform:translateY(-2px); box-shadow:var(--card-shadow)}
+.badge svg{width:26px;height:26px;flex:none}
+.badge .bt{display:flex;flex-direction:column;line-height:1.05;text-align:left}
+.badge .bt small{font-family:var(--grotesk);font-size:.6rem;letter-spacing:.06em;text-transform:uppercase;opacity:.75}
+.badge .bt span{font-family:var(--grotesk);font-size:1.02rem;font-weight:600}
+.badges{display:flex;gap:14px;flex-wrap:wrap}
+/* ============================================================= NAV */
+.nav{position:fixed; inset:0 0 auto 0; z-index:60; height:74px; display:flex; align-items:center;
+  backdrop-filter:blur(14px); background:color-mix(in srgb,var(--bg) 72%, transparent);
+  transition:background .3s ease;}
+.nav .wrap{display:flex; align-items:center; gap:24px; width:100%}
+.brand{display:flex; align-items:center; gap:10px}
+.brand img{height:40px;width:auto}
+.logo-dark{display:block} .logo-light{display:none}
+html.light .logo-dark{display:none} html.light .logo-light{display:block}
+.nav-links{display:flex; gap:30px; margin-left:auto; align-items:center}
+.nav-links a{font-family:var(--grotesk); font-size:.95rem; font-weight:500; color:var(--helper); transition:color .15s ease}
+.nav-links a:hover{color:var(--fg)}
+.nav-links a.active{color:var(--primary)}
+.btn-signin{font-family:var(--grotesk);font-weight:600;font-size:.9rem;color:var(--fg);border:1px solid var(--border-strong);border-radius:8px;padding:9px 17px;transition:border-color .15s ease,color .15s ease,background .15s ease}
+.btn-signin:hover{border-color:var(--primary);color:var(--primary);background:transparent}
+.nav-toggle{display:none; margin-left:auto; width:42px;height:42px;border:1px solid var(--border-strong);border-radius:8px;background:transparent;cursor:pointer;flex-direction:column;gap:4px;align-items:center;justify-content:center}
+.nav-toggle span{display:block;width:18px;height:1.6px;background:var(--fg);transition:.2s}
+/* mobile menu overlay */
+.nav-overlay{position:fixed;inset:0;z-index:120;background:color-mix(in srgb,var(--bg) 97%, transparent);backdrop-filter:blur(20px);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+  opacity:0;pointer-events:none;transform:translateY(-12px);transition:opacity .35s ease, transform .35s ease}
+.nav-overlay.open{opacity:1;pointer-events:auto;transform:none}
+.nav-overlay a{font-family:var(--serif);font-size:clamp(1.9rem,8vw,2.8rem);color:var(--heading);padding:10px 0;transition:color .15s ease}
+.nav-overlay a:hover,.nav-overlay a.active{color:var(--primary)}
+.nav-overlay .ov-cta{font-family:var(--grotesk);font-size:1rem;color:var(--helper);margin-top:18px}
+.nav-close{position:absolute;top:20px;right:20px;width:42px;height:42px;border:1px solid var(--border-strong);border-radius:8px;background:transparent;color:var(--fg);font-size:1.2rem;cursor:pointer}
+.icon-btn{width:33px;height:33px;display:grid;place-items:center;border-radius:8px;border:1px solid var(--border);
+  background:transparent;color:var(--helper);cursor:pointer;transition:border-color .15s ease,color .15s ease}
+.icon-btn:hover{border-color:var(--primary);color:var(--primary)}
+.icon-btn svg{width:15px;height:15px}
+.sun,.moon{display:none}
+html:not(.light) .moon{display:block} html.light .sun{display:block}
+@media(max-width:860px){.nav-links{display:none}.nav-toggle{display:flex}.btn-signin{display:none}}
+/* ============================================================= HERO */
+.hero{min-height:100svh; display:flex; align-items:center; padding:120px 0 9vh; overflow:hidden;}
+#hero-canvas{position:absolute;inset:0;z-index:0;opacity:.9}
+.hero-scrim{position:absolute;inset:0;z-index:1;
+  background:radial-gradient(120% 90% at 50% 12%, transparent 30%, var(--bg) 92%),
+             linear-gradient(180deg, color-mix(in srgb,var(--bg) 40%, transparent), var(--bg) 96%);}
+.hero .wrap{position:relative;z-index:2; width:100%; text-align:center}
+.hero h1{font-size:clamp(2.6rem,7.6vw,5.6rem); max-width:16ch; margin:0 auto; letter-spacing:-.01em}
+.hero h1 .h-line,.hero h1 .h-accent{display:inline-block}
+.hero h1 .h-accent{white-space:nowrap}
+.hero h1 em{font-style:italic; color:var(--primary)}
+html.light .hero h1 em{color:var(--onyx)}
+.hero-sub{margin:26px auto 30px; font-size:clamp(1.05rem,2vw,1.3rem); max-width:52ch; color:var(--helper)}
+html.light .hero-sub{color:#3a2f16}
+/* hero eyebrow matches "The World" section name (size + color) */
+.hero .eyebrow{font-size:1.12rem; color:var(--helper)}
+html.light .hero .eyebrow{color:#3a2f16}
+.hero-cta{display:flex;align-items:center;justify-content:center;gap:22px;flex-wrap:wrap}
+.scroll-cue{position:fixed; left:50%; bottom:22px; transform:translateX(-50%); z-index:40;
+  font-family:var(--grotesk); font-size:.7rem; letter-spacing:.2em; text-transform:uppercase; color:var(--helper);
+  display:flex; flex-direction:column; align-items:center; gap:8px; transition:opacity .4s ease}
+.scroll-cue.hide{opacity:0; pointer-events:none}
+.scroll-cue .bar{width:1px;height:42px;background:linear-gradient(var(--primary),transparent);animation:cue 2.4s ease-in-out infinite}
+@keyframes cue{0%,100%{opacity:.3;transform:scaleY(.6)}50%{opacity:1;transform:scaleY(1)}}
+/* seam of light intro */
+.seam{position:fixed;inset:0;z-index:200;background:var(--ink);display:grid;place-items:center}
+.seam .line{width:2px;height:2px;border-radius:3px;background:var(--relic);box-shadow:0 0 34px 7px rgba(217,172,85,.85)}
+.seam.done{opacity:0;pointer-events:none}
+/* ============================================================= IMMERSIVE JOURNEY */
+.journey{position:relative}
+.journey-track{height:560vh}
+.journey-stage{position:sticky;top:0;height:100vh;overflow:hidden}
+#scene-canvas{position:absolute;inset:0;width:100vw;height:100vh;z-index:0;display:block}
+.journey-grade{position:absolute;inset:0;z-index:1;pointer-events:none;
+  background:radial-gradient(140% 110% at 50% 50%, transparent 60%, color-mix(in srgb,var(--ink) 62%, transparent) 100%);}
+html.light .journey-grade{background:radial-gradient(140% 110% at 50% 50%, transparent 62%, color-mix(in srgb,#1a1206 48%, transparent) 100%)}
+.journey-stage{background:var(--ink)} html.light .journey-stage{background:#15100a}
+.journey-head{position:absolute;top:26px;left:0;right:0;z-index:3;text-align:center;padding:0 24px}
+.journey-head .eyebrow{color:#8C8CA1;font-size:1.12rem}
+.journey-head h2{color:#ECF1F4;font-size:clamp(1.4rem,3vw,2rem);margin-top:8px}
+/* phone HUD */
+.hud{position:absolute;z-index:4;right:max(6vw,24px);top:50%;transform:translateY(-50%);
+  width:clamp(248px,23vw,310px);aspect-ratio:9/19.5;border-radius:34px;padding:12px;
+  background:#05060c;border:1px solid rgba(236,241,244,.16);box-shadow:0 40px 90px -30px rgba(0,0,0,.9), inset 0 0 0 5px #000;}
+.hud-screen{position:relative;height:100%;border-radius:26px;overflow:hidden;
+  background:linear-gradient(180deg,#0a0c18,#070810);border:1px solid rgba(236,241,244,.08)}
+.hud-island{position:absolute;top:11px;left:50%;transform:translateX(-50%);width:74px;height:20px;background:#000;border-radius:12px;z-index:5}
+.hud-status{position:absolute;top:30px;left:16px;right:16px;display:flex;justify-content:space-between;align-items:center;z-index:7}
+.hud-step{font-family:var(--grotesk);font-size:.6rem;letter-spacing:.16em;text-transform:uppercase;color:#8C8CA1}
+.hud-timer{font-family:var(--grotesk);font-weight:600;font-size:.9rem;color:#ECF1F4}
+.hud-timer.paused{color:var(--warning)}
+/* app screens — only the active beat's screen is visible */
+.screen{position:absolute;inset:50px 0 0 0;opacity:0;transition:opacity .4s ease;pointer-events:none;display:flex;flex-direction:column;overflow:hidden}
+.screen.on{opacity:1}
+.screen-cap{margin-top:auto;padding:13px 15px 16px;background:linear-gradient(transparent,rgba(5,6,12,.92))}
+.screen-cap b{display:block;font-family:var(--serif);font-size:1.02rem;line-height:1.16;color:#ECF1F4}
+.screen-cap span{font-family:var(--grotesk);font-size:.68rem;color:#aab0c4}
+.mini-map{width:100%;flex:1;display:block}
+.route{stroke:#D9AC55;stroke-width:2.6;fill:none;stroke-linecap:round;stroke-dasharray:320;stroke-dashoffset:320}
+.screen.on .route{animation:draw 2.3s ease forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+.vmark circle{filter:drop-shadow(0 0 5px rgba(217,172,85,.85))}
+/* AR experience screen */
+.ar-screen{background:radial-gradient(120% 80% at 50% 58%,#10243c,#05060c)}
+.ar-view{position:relative;flex:1;overflow:hidden}
+.ar-grid{position:absolute;inset:-20% -10% 0;background:
+  linear-gradient(rgba(159,216,255,.07) 1px,transparent 1px) 0 0/100% 22px,
+  linear-gradient(90deg,rgba(159,216,255,.07) 1px,transparent 1px) 0 0/22px 100%;
+  transform:perspective(220px) rotateX(52deg);transform-origin:bottom center}
+.ar-ghost{position:absolute;left:50%;bottom:14%;width:80px;height:142px;transform:translateX(-50%) scale(.55);opacity:0;
+  background:radial-gradient(58% 38% at 50% 24%,rgba(170,222,255,.95),rgba(159,216,255,.22) 58%,transparent 72%);
+  border-radius:50% 50% 46% 46%/42% 42% 58% 58%;mix-blend-mode:screen}
+.screen.on .ar-ghost{animation:materialize 1.9s ease forwards}
+@keyframes materialize{0%{opacity:0;transform:translateX(-50%) scale(.55)}55%{opacity:.95}100%{opacity:.82;transform:translateX(-50%) scale(1)}}
+.ar-ret{position:absolute;top:46%;left:50%;width:52px;height:52px;transform:translate(-50%,-60%);border:1.5px solid rgba(217,172,85,.6);border-radius:8px}
+.ar-ret::before,.ar-ret::after{content:"";position:absolute;background:rgba(217,172,85,.85)}
+.ar-ret::before{left:50%;top:-7px;width:1px;height:14px;transform:translateX(-50%)}
+.ar-ret::after{top:50%;left:-7px;height:1px;width:14px;transform:translateY(-50%)}
+/* merchant push notification — pops over the map */
+.push{position:absolute;top:48px;left:10px;right:10px;z-index:9;display:flex;gap:10px;align-items:center;padding:10px 12px;border-radius:15px;
+  background:rgba(18,15,10,.94);border:1px solid rgba(243,217,218,.32);box-shadow:0 16px 34px rgba(0,0,0,.6);
+  transform:translateY(-130%);opacity:0;transition:transform .55s cubic-bezier(.2,.85,.25,1),opacity .4s}
+.push.on{transform:none;opacity:1}
+.push-ic{width:34px;height:34px;border-radius:9px;background:rgba(243,217,218,.16);display:grid;place-items:center;font-size:1.05rem;flex:none}
+.push b{display:block;font-family:var(--grotesk);font-weight:600;font-size:.74rem;color:#fff}
+.push span{font-family:var(--grotesk);font-size:.64rem;line-height:1.3;color:#cbb9ba}
+/* congratulations screen */
+.win-screen{align-items:center;justify-content:center;text-align:center;padding:0 18px;background:radial-gradient(80% 70% at 50% 42%,#1c1733,#05060c)}
+.win-burst{position:relative;width:92px;height:92px;margin-bottom:6px}
+.win-ring{position:absolute;inset:0;border-radius:50%;border:2px solid var(--relic);opacity:0}
+.screen.on .win-ring{animation:burst 1.3s ease forwards}
+@keyframes burst{0%{transform:scale(.3);opacity:.9}100%{transform:scale(1.7);opacity:0}}
+.win-check{position:absolute;inset:0;display:grid;place-items:center;font-size:2.6rem;color:var(--relic);opacity:0;transform:scale(.4)}
+.screen.on .win-check{animation:popcheck .6s .25s ease forwards}
+@keyframes popcheck{0%{transform:scale(.4);opacity:0}60%{transform:scale(1.15);opacity:1}100%{transform:scale(1)}}
+.win-screen h4{font-family:var(--serif);color:#ECF1F4;font-size:1.22rem;margin:6px 0 4px}
+.win-sub{font-family:var(--grotesk);font-size:.72rem;color:#aab0c4;margin:0}
+.confetti{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.confetti i{position:absolute;top:-12px;width:5px;height:9px;border-radius:1px;opacity:0}
+.screen.on .confetti i{animation:fall 1.9s ease-in forwards}
+.confetti i:nth-child(1){left:18%;background:#D9AC55;animation-delay:.2s}
+.confetti i:nth-child(2){left:30%;background:#F3D9DA;animation-delay:.45s}
+.confetti i:nth-child(3){left:42%;background:#06CF9F;animation-delay:.1s}
+.confetti i:nth-child(4){left:54%;background:#D9AC55;animation-delay:.55s}
+.confetti i:nth-child(5){left:66%;background:#F3D9DA;animation-delay:.3s}
+.confetti i:nth-child(6){left:76%;background:#06CF9F;animation-delay:.5s}
+.confetti i:nth-child(7){left:24%;background:#D9AC55;animation-delay:.7s}
+.confetti i:nth-child(8){left:60%;background:#F3D9DA;animation-delay:.15s}
+@keyframes fall{0%{opacity:1;transform:translateY(0) rotate(0)}100%{opacity:0;transform:translateY(300px) rotate(320deg)}}
+/* leaderboard climb */
+.lb-screen{padding:8px 12px 0}
+.lb-head{font-family:var(--grotesk);font-size:.62rem;letter-spacing:.14em;text-transform:uppercase;color:#8C8CA1;padding:6px 4px 10px}
+.lb-list{position:relative}
+.lb-row{display:flex;align-items:center;gap:9px;padding:9px 10px;border-radius:11px;margin-bottom:6px;background:rgba(255,255,255,.04);transition:transform .9s cubic-bezier(.2,.8,.2,1)}
+.screen.on.lb-screen .lb-row{transform:translateY(0)!important}
+.lb-row .rk{font-family:var(--grotesk);font-weight:700;font-size:.82rem;color:#8C8CA1;width:15px;text-align:center}
+.lb-row .nm{font-family:var(--grotesk);font-size:.8rem;color:#ECF1F4;flex:1}
+.lb-row .tm{font-family:var(--grotesk);font-size:.78rem;color:#aab0c4}
+.lb-row .climb{font-family:var(--grotesk);font-size:.64rem;font-weight:700;color:var(--success);margin-left:5px}
+.lb-row.you{background:rgba(217,172,85,.18);border:1px solid rgba(217,172,85,.42)}
+.lb-row.you .rk,.lb-row.you .nm{color:var(--relic)}
+.journey-progress{position:absolute;left:max(6vw,24px);bottom:34px;z-index:4;display:flex;gap:8px}
+.journey-progress i{width:34px;height:3px;border-radius:2px;background:rgba(236,241,244,.18)}
+.journey-progress i.on{background:var(--relic)}
+.scene-fallback{position:absolute;inset:0;z-index:2;display:none;place-items:center;text-align:center;padding:40px;
+  background:radial-gradient(80% 70% at 50% 40%,#1c1530,#0a0b14)}
+.scene-fallback.show{display:grid}
+@media(max-width:720px){
+  .hud{right:50%;transform:translate(50%,-46%);top:46%;width:min(70vw,260px)}
+  .journey-progress{left:50%;transform:translateX(-50%)}
+}
+/* ============================================================= GENERIC SECTIONS */
+.sec{padding:clamp(72px,11vh,140px) 0}
+.sec-head{max-width:62ch}
+.sec-head h2{font-size:clamp(2rem,4.4vw,3.2rem);letter-spacing:-.01em}
+.sec-head p{color:var(--helper);font-size:1.12rem;margin-top:16px}
+html.light .sec-head p{color:#3a2f16}
+/* centered section heads */
+#world .sec-head,#features .sec-head,#proof .sec-head{text-align:center;margin-left:auto;margin-right:auto}
+.sec-head.center{text-align:center;margin-left:auto;margin-right:auto;margin-bottom:46px}
+.comp .wrap2{text-align:center}
+.comp .wrap2 p{margin-left:auto;margin-right:auto}
+.pool{margin-left:auto;margin-right:auto}
+.tier{text-align:left}
+.reveal{opacity:0;transform:translateY(26px);filter:blur(8px)}
+.reveal.in{opacity:1;transform:none;filter:none;transition:opacity .7s ease, transform .7s ease, filter .7s ease}
+/* MAP */
+.map-shell{margin-top:44px;position:relative;border:1px solid var(--border);border-radius:var(--rad);overflow:hidden;
+  background:var(--surface);box-shadow:var(--card-shadow)}
+.map-canvas{position:relative;width:100%;height:clamp(380px,56vh,560px)}
+.map-svg{position:absolute;inset:0;width:100%;height:100%}
+#park{fill:color-mix(in srgb,var(--success) 20%, transparent);stroke:color-mix(in srgb,var(--success) 34%, transparent);stroke-width:1}
+#mapBuildings rect{fill:color-mix(in srgb,var(--fg) 7%, transparent);stroke:var(--border);stroke-width:.5}
+html.light #mapBuildings rect{fill:color-mix(in srgb,var(--onyx) 9%, transparent)}
+#mapStreets path{stroke:var(--border-strong);stroke-width:1.1;opacity:.4}
+#mapStreets path.blvd{stroke-width:3.4;opacity:.5}
+#mapLabels text{font-family:var(--grotesk);font-size:13px;letter-spacing:.04em;fill:var(--helper)}
+#mapLabels .obj{font-size:12px;font-weight:600;fill:var(--heading);opacity:.7}
+#mapLabels .water{fill:#5b8fb8;opacity:.8}
+html.light #mapLabels .water{fill:#2a5d8a}
+.pin{position:absolute;transform:translate(-50%,-100%) scale(0);transform-origin:50% 100%;cursor:pointer;z-index:3}
+.pin svg{width:28px;height:38px;filter:drop-shadow(0 6px 10px rgba(0,0,0,.5))}
+.pin:hover .pop{opacity:1;transform:translate(-50%,-12px);pointer-events:auto}
+.pin .pop{position:absolute;left:50%;bottom:100%;transform:translate(-50%,-2px);opacity:0;pointer-events:none;width:208px;
+  background:var(--surface-2);border:1px solid var(--border-strong);border-radius:var(--rad);padding:12px 13px;box-shadow:var(--card-shadow);
+  transition:opacity .2s ease, transform .2s ease;z-index:9}
+.pin .pop b{font-family:var(--serif);font-size:1rem;color:var(--heading);display:block}
+.pin .pop .meta{font-family:var(--grotesk);font-size:.7rem;color:var(--helper);margin-top:5px;letter-spacing:.02em}
+.map-legend{position:absolute;left:16px;bottom:16px;z-index:4;display:flex;gap:8px;flex-wrap:wrap}
+.chip{font-family:var(--grotesk);font-size:.7rem;font-weight:600;letter-spacing:.04em;padding:6px 11px;border-radius:var(--rad-pill);
+  background:color-mix(in srgb,var(--bg) 70%, transparent);border:1px solid var(--border-strong);color:var(--fg)}
+/* FEATURES */
+.feat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;margin-top:48px;background:var(--border);border:1px solid var(--border)}
+.feat{background:var(--bg);padding:30px 26px 34px;min-height:210px;display:flex;flex-direction:column}
+.feat .ic{width:46px;height:46px;border:1px solid var(--border-strong);border-radius:10px;display:grid;place-items:center;color:var(--primary);margin-bottom:18px}
+html.light .feat .ic{color:var(--onyx)}
+.feat .ic svg{width:22px;height:22px}
+.feat h3{font-size:1.34rem;margin-bottom:8px}
+.feat p{color:var(--helper);font-size:.96rem}
+html.light .feat p{color:#3a2f16}
+@media(max-width:900px){.feat-grid{grid-template-columns:1fr 1fr}}
+@media(max-width:560px){.feat-grid{grid-template-columns:1fr}}
+/* CREATOR */
+.creator{display:grid;grid-template-columns:1fr 1fr;gap:64px;align-items:center}
+.creator-steps{display:flex;flex-direction:column;gap:2px;margin-top:0}
+.cstep{display:grid;grid-template-columns:auto 1fr;gap:18px;padding:18px 0;border-top:1px solid var(--border)}
+.cstep:last-child{border-bottom:1px solid var(--border)}
+.cstep .n{font-family:var(--grotesk);font-weight:700;color:var(--primary);font-size:.95rem}
+html.light .cstep .n{color:var(--onyx)}
+.cstep h4{font-family:var(--serif);font-size:1.2rem;color:var(--heading);margin:0 0 4px}
+.cstep p{margin:0;color:var(--helper);font-size:.94rem}
+.creator-panel{border:1px solid var(--border);border-radius:var(--rad);background:var(--surface);box-shadow:var(--card-shadow);overflow:hidden}
+.cp-bar{display:flex;align-items:center;gap:8px;padding:13px 16px;border-bottom:1px solid var(--border);font-family:var(--grotesk);font-size:.78rem;color:var(--helper)}
+.cp-dot{width:9px;height:9px;border-radius:50%;background:var(--border-strong)}
+.cp-body{padding:20px}
+.cp-row{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid var(--border);font-family:var(--grotesk);font-size:.86rem}
+.cp-row:last-child{border-bottom:0}
+.cp-row .k{color:var(--helper)}
+.cp-row .v{color:var(--heading);font-weight:600}
+.cp-earn{margin-top:10px;padding:16px;border:1px solid var(--border-strong);border-radius:var(--rad);display:flex;justify-content:space-between;align-items:baseline}
+.cp-earn .big{font-family:var(--grotesk);font-weight:700;font-size:1.7rem;color:var(--primary)}
+html.light .cp-earn .big{color:var(--onyx)}
+@media(max-width:880px){.creator{grid-template-columns:1fr;gap:40px}}
+/* COMPETITIONS */
+.comp{background:var(--onyx);color:#ECF1F4;border-radius:var(--rad);padding:clamp(40px,6vw,72px);position:relative;overflow:hidden;
+  border:1px solid color-mix(in srgb,var(--relic) 24%, transparent);box-shadow:0 40px 90px -40px rgba(0,0,0,.7)}
+.comp::before{content:"";position:absolute;inset:0;background:radial-gradient(60% 100% at 100% 0%,rgba(217,172,85,.22),transparent 60%)}
+.comp .wrap2{position:relative;z-index:2}
+.comp .eyebrow{color:var(--relic)}
+.comp h2{color:#ECF1F4;font-size:clamp(2rem,4.4vw,3rem)}
+.pool{font-family:var(--grotesk);font-weight:700;font-size:clamp(3rem,9vw,6rem);color:var(--relic);letter-spacing:-.02em;line-height:1;margin:18px 0 6px}
+.tiers{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;margin-top:38px;background:rgba(236,241,244,.12);border:1px solid rgba(236,241,244,.12)}
+.tier{background:var(--onyx);padding:24px 22px}
+.tier .pl{font-family:var(--grotesk);font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:#8C8CA1}
+.tier .amt{font-family:var(--grotesk);font-weight:700;font-size:1.7rem;color:#ECF1F4;margin:8px 0 2px}
+.tier small{color:#8C8CA1;font-size:.84rem}
+@media(max-width:680px){.tiers{grid-template-columns:1fr}}
+/* PROOF */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--border);border:1px solid var(--border);margin-top:8px}
+.stat{background:var(--bg);padding:30px 24px}
+.stat .v{font-family:var(--grotesk);font-weight:700;font-size:clamp(2rem,4vw,2.8rem);color:var(--heading);letter-spacing:-.01em}
+.stat .l{color:var(--helper);font-size:.9rem;margin-top:4px;font-family:var(--grotesk)}
+.quotes{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:44px}
+.quote{border:1px solid var(--border);border-radius:var(--rad);padding:30px;background:var(--surface);box-shadow:var(--card-shadow)}
+.quote p{font-family:var(--serif);font-size:1.3rem;line-height:1.45;color:var(--heading);margin:0 0 18px}
+.quote .who{font-family:var(--grotesk);font-size:.82rem;color:var(--helper);letter-spacing:.02em}
+@media(max-width:760px){.stats{grid-template-columns:1fr 1fr}.quotes{grid-template-columns:1fr}}
+/* FINAL CTA */
+.final{text-align:center;padding:clamp(80px,13vh,160px) 0}
+.final img.mark{height:54px;width:auto;margin:0 auto 28px}
+.final h2{font-size:clamp(2.4rem,6vw,4.2rem);letter-spacing:-.015em}
+.final h2 em{font-style:italic;color:var(--primary)}
+html.light .final h2 em{color:var(--onyx)}
+.final-cta{display:flex;justify-content:center;align-items:center;gap:30px;flex-wrap:wrap;margin-top:36px}
+/* FOOTER */
+footer{border-top:1px solid var(--border);padding:60px 0 40px}
+.foot-grid{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:32px}
+.foot-grid h5{font-family:var(--grotesk);font-size:.74rem;letter-spacing:.14em;text-transform:uppercase;color:var(--helper);margin:0 0 16px}
+.foot-grid a{display:block;font-family:var(--grotesk);font-size:.92rem;color:var(--fg);padding:6px 0;opacity:.85}
+.foot-grid a:hover{color:var(--primary);opacity:1}
+.foot-brand p{color:var(--helper);font-size:.92rem;max-width:32ch;margin:14px 0 0}
+.foot-bottom{display:flex;justify-content:space-between;align-items:center;gap:18px;flex-wrap:wrap;margin-top:48px;padding-top:24px;border-top:1px solid var(--border);font-family:var(--grotesk);font-size:.82rem;color:var(--helper)}
+.foot-lang{display:inline-flex;border:1px solid var(--border-strong);border-radius:var(--rad);overflow:hidden}
+.foot-lang button{appearance:none;border:0;background:transparent;color:var(--helper);font-family:var(--grotesk);font-weight:600;font-size:.78rem;padding:8px 14px;cursor:pointer}
+.foot-lang button.on{background:var(--primary);color:var(--primary-fg)}
+@media(max-width:760px){.foot-grid{grid-template-columns:1fr 1fr}}
+/* reduced motion */
+@media(prefers-reduced-motion:reduce){
+  *{animation-duration:.001s!important;transition-duration:.001s!important;scroll-behavior:auto!important}
+  .reveal{opacity:1;transform:none;filter:none}
+  .clue{opacity:1;transform:none;filter:none}
+}
+</style>
+</head>
+<body>
+
+<!-- seam of light intro -->
+<div class="seam" id="seam" aria-hidden="true"><div class="line" id="seamLine"></div></div>
+
+<!-- ============================ NAV ============================ -->
+<header class="nav" id="nav">
+  <div class="wrap">
+    <a class="brand" href="index.html" aria-label="Veil — home">
+      <img class="logo-dark" src="mqr9xmqv-veil-logo_wordmark-dark-theme.png" alt="Veil" />
+      <img class="logo-light" src="mqr9xs3a-veil-logo_wordmark.png" alt="Veil" />
+    </a>
+    <nav class="nav-links" id="navLinks">
+      <a href="#world" data-en="Cities" data-ro="Orașe">Cities</a>
+      <a href="#features" data-en="How it plays" data-ro="Cum se joacă">How it plays</a>
+      <a href="#creator" data-en="Create" data-ro="Creează">Create</a>
+      <a href="#competitions" data-en="Competitions" data-ro="Competiții">Competitions</a>
+    </nav>
+    <a class="btn-signin" href="dashboard.html" data-en="Sign in" data-ro="Conectează-te">Sign in</a>
+    <button class="nav-toggle" id="navToggle" aria-label="Open menu" aria-expanded="false"><span></span><span></span><span></span></button>
+  </div>
+</header>
+
+<!-- mobile menu overlay -->
+<div class="nav-overlay" id="navOverlay" aria-hidden="true">
+  <button class="nav-close" id="navClose" aria-label="Close menu">✕</button>
+  <a href="#world" data-en="Cities" data-ro="Orașe">Cities</a>
+  <a href="#features" data-en="How it plays" data-ro="Cum se joacă">How it plays</a>
+  <a href="#creator" data-en="Create" data-ro="Creează">Create</a>
+  <a href="#competitions" data-en="Competitions" data-ro="Competiții">Competitions</a>
+  <a class="ov-cta" href="dashboard.html" data-en="Become a creator →" data-ro="Devino creator →">Become a creator →</a>
+  <a class="ov-cta" href="dashboard.html" data-en="Sign in →" data-ro="Conectează-te →">Sign in →</a>
+</div>
+
+<!-- ============================ HERO ============================ -->
+<section class="hero" id="top">
+  <canvas id="hero-canvas"></canvas>
+  <div class="hero-scrim"></div>
+  <div class="wrap">
+    <p class="eyebrow reveal" data-en="Outdoor AR escape games" data-ro="Jocuri AR în aer liber">Outdoor AR escape games</p>
+    <h1 id="heroH1"><span class="h-line" data-en="The city is hiding something." data-ro="Orașul ascunde ceva.">The city is hiding something.</span> <em class="h-accent" data-en="Reveal it." data-ro="Dezvăluie-l.">Reveal it.</em></h1>
+    <p class="hero-sub reveal" data-en="Follow the clues to real places across the city — a courtyard, a façade, a forgotten gate — then lift the veil on the history standing right in front of you. Timed. Competitive. True." data-ro="Urmărește indiciile către locuri reale din oraș — o curte, o fațadă, o poartă uitată — apoi ridică vălul peste istoria din fața ta. Cronometrat. Competitiv. Adevărat.">Follow the clues to real places across the city — a courtyard, a façade, a forgotten gate — then lift the veil on the history standing right in front of you. Timed. Competitive. True.</p>
+    <div class="hero-cta reveal">
+      <a class="badge" href="#download"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M16.4 12.7c0-2 1.6-3 1.7-3-.9-1.4-2.4-1.6-2.9-1.6-1.2-.1-2.4.7-3 .7-.6 0-1.6-.7-2.6-.7-1.3 0-2.6.8-3.3 2-1.4 2.5-.4 6.1 1 8.1.7 1 1.4 2.1 2.5 2 1-.1 1.3-.6 2.5-.6s1.5.6 2.6.6 1.7-1 2.4-2c.7-1.1 1-2.2 1-2.3 0 0-1.9-.7-2-2.7zM14.6 5.6c.5-.7.9-1.6.8-2.6-.8 0-1.7.5-2.3 1.2-.5.6-.9 1.5-.8 2.4.9.1 1.8-.4 2.3-1z"/></svg><span class="bt"><small data-en="Download on the" data-ro="Descarcă din">Download on the</small><span>App Store</span></span></a>
+      <a class="badge" href="#download"><svg viewBox="0 0 24 24"><path d="M3.6 2.3c-.2.2-.3.5-.3.9v17.6c0 .4.1.7.3.9l9.3-9.7-9.3-9.7z" fill="#34A853"/><path d="M16.3 8.4 12.9 12l3.4 3.6 4-2.3c.7-.4.7-1.4 0-1.8l-4-2.3z" fill="#FBBC04"/><path d="m12.9 12-9.3 9.7c.3.3.8.4 1.3.1l11.4-6.2L12.9 12z" fill="#EA4335"/><path d="M12.9 12 16.3 8.4 4.9 2.2c-.5-.3-1-.2-1.3.1L12.9 12z" fill="#4285F4"/></svg><span class="bt"><small data-en="Get it on" data-ro="Disponibil pe">Get it on</small><span>Google Play</span></span></a>
+      <a class="link-quiet creator-link" href="dashboard.html"><span data-en="Become a creator" data-ro="Devino creator">Become a creator</span><span class="arr" aria-hidden="true">→</span></a>
+    </div>
+  </div>
+  <div class="scroll-cue"><span data-en="Scroll to descend" data-ro="Coboară derulând">Scroll to descend</span><span class="bar"></span></div>
+</section>
+
+<!-- ============================ IMMERSIVE JOURNEY ============================ -->
+<section class="journey" id="journey" aria-label="One playthrough">
+  <div class="journey-track" id="journeyTrack">
+    <div class="journey-stage">
+      <canvas id="scene-canvas"></canvas>
+      <div class="journey-grade"></div>
+      <div class="scene-fallback" id="sceneFallback">
+        <div>
+          <p class="eyebrow" style="color:var(--relic)" data-en="One playthrough" data-ro="O partidă">One playthrough</p>
+          <h2 style="color:#ECF1F4;max-width:18ch;margin:12px auto 0" data-en="Five steps across the old city — clue, ghost, coffee, reveal, win." data-ro="Cinci pași prin orașul vechi — indiciu, stafie, cafea, dezvăluire, victorie.">Five steps across the old city.</h2>
+        </div>
+      </div>
+      <div class="journey-head reveal">
+        <p class="eyebrow" data-en="One playthrough · live" data-ro="O partidă · live">One playthrough · live</p>
+        <h2 id="beatTitle" data-en="On the route" data-ro="Pe traseu">On the route</h2>
+      </div>
+      <!-- phone HUD — real app screens, synced to scroll -->
+      <div class="hud" aria-hidden="true">
+        <div class="hud-screen">
+          <div class="hud-island"></div>
+          <div class="hud-status"><span class="hud-step" id="hudStep">STEP 1 / 5</span><span class="hud-timer" id="hudTimer">12:48</span></div>
+
+          <!-- merchant push notification (pops over the map at the pause) -->
+          <div class="push" id="pushNotif">
+            <div class="push-ic">☕</div>
+            <div><b>Cărturești Carusel</b><span data-en="Buy a coffee — unlock a bonus hint. Timer paused." data-ro="Ia o cafea — deblochezi un indiciu. Timer pe pauză.">Buy a coffee — unlock a bonus hint. Timer paused.</span></div>
+          </div>
+
+          <!-- SCREEN 0 — map with route line drawing between veil marks -->
+          <div class="screen lb-screen" data-screen="0" style="padding:0">
+            <svg class="mini-map" viewBox="0 0 220 380" preserveAspectRatio="xMidYMid slice">
+              <rect width="220" height="380" fill="#0a0c16"/>
+              <g stroke="#1c2038" stroke-width="6" fill="none" stroke-linecap="round">
+                <path d="M-10 90 L230 72"/><path d="M-10 168 L230 150"/><path d="M-10 250 L230 236"/>
+                <path d="M44 -10 L70 390"/><path d="M118 -10 L138 390"/><path d="M188 -10 L204 390"/>
+              </g>
+              <path d="M-10 305 Q 70 285 120 305 T 230 296" stroke="#15324d" stroke-width="13" fill="none" opacity=".85"/>
+              <g class="vmark" transform="translate(60,300)"><circle r="5" fill="#D9AC55"/></g>
+              <g class="vmark" transform="translate(120,200)"><circle r="5" fill="#D9AC55"/></g>
+              <g class="vmark" transform="translate(165,95)"><circle r="5" fill="#D9AC55"/></g>
+              <path id="routePath" class="route" d="M60 300 Q 85 250 120 200 Q 150 150 165 95"/>
+              <circle cx="60" cy="300" r="4.5" fill="#fff"><animateMotion id="routeMotion" dur="2.3s" begin="indefinite" fill="freeze" rotate="auto"><mpath href="#routePath"/></animateMotion></circle>
+            </svg>
+            <div class="screen-cap"><b data-en="On the route" data-ro="Pe traseu">On the route</b><span data-en="Curtea Veche · 1459 · 240 m to step 1" data-ro="Curtea Veche · 1459 · 240 m până la pasul 1">Curtea Veche · 1459 · 240 m to step 1</span></div>
+          </div>
+
+          <!-- SCREEN 1 — AR experience at the checkpoint -->
+          <div class="screen ar-screen" data-screen="1">
+            <div class="ar-view"><div class="ar-grid"></div><div class="ar-ghost"></div><div class="ar-ret"></div></div>
+            <div class="screen-cap"><b data-en="The voievod steps out of the stone." data-ro="Voievodul iese din piatră.">The voievod steps out of the stone.</b><span data-en="AR · point the camera at the gate" data-ro="AR · îndreaptă camera spre poartă">AR · point the camera at the gate</span></div>
+          </div>
+
+          <!-- SCREEN 2 — between steps: map + merchant pause -->
+          <div class="screen lb-screen" data-screen="2" style="padding:0">
+            <svg class="mini-map" viewBox="0 0 220 380" preserveAspectRatio="xMidYMid slice">
+              <rect width="220" height="380" fill="#0a0c16"/>
+              <g stroke="#1c2038" stroke-width="6" fill="none" stroke-linecap="round">
+                <path d="M-10 90 L230 72"/><path d="M-10 168 L230 150"/><path d="M-10 250 L230 236"/>
+                <path d="M44 -10 L70 390"/><path d="M118 -10 L138 390"/><path d="M188 -10 L204 390"/>
+              </g>
+              <path d="M60 300 Q 85 250 120 200 Q 150 150 165 95" stroke="#D9AC55" stroke-width="2.6" fill="none" stroke-linecap="round" opacity=".5"/>
+              <g class="vmark" transform="translate(60,300)"><circle r="5" fill="#5a4a2a"/></g>
+              <g class="vmark" transform="translate(120,200)"><circle r="6" fill="#F3D9DA"/></g>
+              <g class="vmark" transform="translate(165,95)"><circle r="5" fill="#D9AC55"/></g>
+            </svg>
+            <div class="screen-cap"><b data-en="Between steps — take a pause" data-ro="Între pași — o pauză">Between steps — take a pause</b><span data-en="Timer paused · a merchant is nearby" data-ro="Timer pe pauză · un local e aproape">Timer paused · a merchant is nearby</span></div>
+          </div>
+
+          <!-- SCREEN 3 — congratulations -->
+          <div class="screen win-screen" data-screen="3">
+            <div class="win-burst"><span class="win-ring"></span><span class="win-ring" style="animation-delay:.22s"></span><span class="win-check">✓</span></div>
+            <h4 data-en="The veil lifts. You solved it." data-ro="Vălul se ridică. Ai rezolvat.">The veil lifts. You solved it.</h4>
+            <p class="win-sub" data-en="5 steps · 11:02 on the clock" data-ro="5 pași · 11:02 pe ceas">5 steps · 11:02 on the clock</p>
+            <div class="confetti"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+          </div>
+
+          <!-- SCREEN 4 — leaderboard climb -->
+          <div class="screen lb-screen" data-screen="4">
+            <div class="lb-head" data-en="București · tonight" data-ro="București · diseară">București · tonight</div>
+            <div class="lb-list">
+              <div class="lb-row" style="transform:translateY(0)"><span class="rk">1</span><span class="nm">@andra.r</span><span class="tm">10:41</span></div>
+              <div class="lb-row you" style="transform:translateY(92px)"><span class="rk">2</span><span class="nm" data-en="@you" data-ro="@tu">@you</span><span class="tm">11:02</span><span class="climb">▲2</span></div>
+              <div class="lb-row" style="transform:translateY(-46px)"><span class="rk">3</span><span class="nm">@vladp</span><span class="tm">11:20</span></div>
+              <div class="lb-row" style="transform:translateY(-46px)"><span class="rk">4</span><span class="nm">@maria_b</span><span class="tm">11:48</span></div>
+            </div>
+            <div class="screen-cap" style="background:none"><b data-en="You climbed to #2 in București." data-ro="Ai urcat pe locul 2 în București.">You climbed to #2 in București.</b><span data-en="+2 positions tonight" data-ro="+2 poziții diseară">+2 positions tonight</span></div>
+          </div>
+
+        </div>
+      </div>
+      <div class="journey-progress" id="journeyDots">
+        <i class="on"></i><i></i><i></i><i></i><i></i>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================ WORLD / MAP ============================ -->
+<section class="sec" id="world">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <p class="eyebrow" data-en="The world" data-ro="Lumea">The world</p>
+      <h2 data-en="Real places. Real history. One veil away." data-ro="Locuri reale. Istorie reală. La un văl distanță.">Real places. Real history. One veil away.</h2>
+      <p data-en="Every game is anchored to streets you can walk tonight. Tap a pin to see what's hidden there." data-ro="Fiecare joc e ancorat în străzi pe care le poți parcurge diseară. Atinge un ac ca să vezi ce e ascuns acolo.">Every game is anchored to streets you can walk tonight. Tap a pin to see what's hidden there.</p>
+    </div>
+    <div class="map-shell reveal">
+      <div class="map-canvas" id="mapCanvas">
+        <svg class="map-svg" viewBox="0 0 1200 640" preserveAspectRatio="xMidYMid slice" id="mapSvg" aria-hidden="true">
+          <defs>
+            <linearGradient id="riv" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1b3a5c"/><stop offset="1" stop-color="#11243a"/></linearGradient>
+          </defs>
+          <polygon id="park" points="120,118 296,98 332,228 178,272 86,206"/>
+          <path d="M-20 470 C 200 430, 360 520, 560 470 C 760 420, 940 500, 1220 450 L 1220 700 L -20 700 Z" fill="url(#riv)" opacity=".5"/>
+          <g id="mapBuildings"></g>
+          <g id="mapStreets" fill="none"></g>
+          <path d="M-20 470 C 200 430, 360 520, 560 470 C 760 420, 940 500, 1220 450" stroke="#2a5d8a" stroke-width="3" fill="none" opacity=".6"/>
+          <g id="mapLabels"></g>
+        </svg>
+        <div class="map-legend">
+          <span class="chip" data-en="14 live games" data-ro="14 jocuri live">14 live games</span>
+          <span class="chip" data-en="București" data-ro="București">București</span>
+          <span class="chip" data-en="Tonight" data-ro="Diseară">Tonight</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================ FEATURES ============================ -->
+<section class="sec" id="features" style="padding-top:0">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <p class="eyebrow" data-en="How it plays" data-ro="Cum se joacă">How it plays</p>
+      <h2 data-en="A game built from the street up." data-ro="Un joc construit din stradă în sus.">A game built from the street up.</h2>
+    </div>
+    <div class="feat-grid">
+      <div class="feat reveal"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="6" y="2" width="12" height="20" rx="2"/><path d="M9 18h6"/></svg></div><h3 data-en="AR characters" data-ro="Personaje AR">AR characters</h3><p data-en="Raise the phone and the hidden steps out of the stone — a voievod, a merchant, a ghost — anchored to the exact spot." data-ro="Ridică telefonul și ascunsul iese din piatră — un voievod, un negustor, o stafie — fixat în locul exact.">Raise the phone and the hidden steps out of the stone — anchored to the exact spot.</p></div>
+      <div class="feat reveal"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div><h3 data-en="Timed leaderboards" data-ro="Clasamente cronometrate">Timed leaderboards</h3><p data-en="Solve faster, climb higher. City and global boards reset weekly — your best run is always on the line." data-ro="Rezolvi mai repede, urci mai sus. Clasamentele de oraș și globale se resetează săptămânal.">Solve faster, climb higher. City and global boards reset weekly.</p></div>
+      <div class="feat reveal"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.4"/><path d="M3 20c0-3 2.7-5 6-5s6 2 6 5M15.5 20c0-2 1-3.6 3-4"/></svg></div><h3 data-en="Team play" data-ro="Joc în echipă">Team play</h3><p data-en="Split the riddles, share the map, finish as a crew. Up to five phones on one story." data-ro="Împărțiți ghicitorile, partajați harta, terminați ca echipă. Până la cinci telefoane pe o poveste.">Split the riddles, share the map, finish as a crew — up to five phones on one story.</p></div>
+      <div class="feat reveal"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M6 4h12v4a6 6 0 0 1-12 0z"/><path d="M9 14v3h6v-3M8 20h8"/></svg></div><h3 data-en="Paid competitions" data-ro="Competiții cu premii">Paid competitions</h3><p data-en="Buy in, race the clock, split a real prize pool. Settled fairly, paid out fast." data-ro="Plătești intrarea, lupți cu ceasul, împarți un fond de premii real. Soluționat corect, plătit rapid.">Buy in, race the clock, split a real prize pool — settled fairly, paid out fast.</p></div>
+      <div class="feat reveal"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 6l16-2v14L4 20z"/><path d="M9 5v14M15 4v14"/></svg></div><h3 data-en="City-guide mode" data-ro="Mod ghid de oraș">City-guide mode</h3><p data-en="No timer, no race — just the stories. The same routes, walked at the pace of a curious local." data-ro="Fără cronometru, fără cursă — doar poveștile. Aceleași trasee, în ritmul unui localnic curios.">No timer, no race — just the stories, walked at the pace of a curious local.</p></div>
+      <div class="feat reveal"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 21s-7-4.6-7-10a7 7 0 0 1 14 0c0 5.4-7 10-7 10z"/><circle cx="12" cy="11" r="2.4"/></svg></div><h3 data-en="Stand in the spot" data-ro="Stai în loc">Stand in the right spot</h3><p data-en="Steps unlock by geofence — 20–30 m to absorb GPS error. You don't guess the answer; you walk to it." data-ro="Pașii se deblochează prin geofence — 20–30 m pentru eroarea GPS. Nu ghicești răspunsul; mergi spre el.">Steps unlock by geofence. You don't guess the answer; you walk to it.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================ CREATOR ============================ -->
+<section class="sec" id="creator">
+  <div class="wrap">
+    <div class="sec-head center reveal">
+      <p class="eyebrow" data-en="The creator experience" data-ro="Experiența creatorului">The creator experience</p>
+      <h2><span style="display:block;white-space:nowrap" data-en="Know a street nobody else knows?" data-ro="Știi o stradă pe care n-o știe nimeni?">Know a street nobody else knows?</span><span style="display:block;color:var(--primary)" data-en="Make it a game." data-ro="Fă din ea un joc.">Make it a game.</span></h2>
+      <p data-en="Veil hands you an AI co-writer that drafts a story grounded in real landmarks, a map where you drop the steps, and a payout when players walk your route." data-ro="Veil îți dă un co-scriitor AI care schițează o poveste ancorată în repere reale, o hartă pe care fixezi pașii și o plată când jucătorii îți parcurg traseul.">Veil hands you an AI co-writer that drafts a story grounded in real landmarks, a map where you drop the steps, and a payout when players walk your route.</p>
+    </div>
+    <div class="creator">
+    <div>
+      <div class="creator-steps">
+        <div class="cstep reveal"><span class="n">01</span><div><h4 data-en="AI-draft the story" data-ro="Schițează povestea cu AI">AI-draft the story</h4><p data-en="Pick a district. Veil proposes a plot tied to its real history — you edit, not start from zero." data-ro="Alegi un cartier. Veil propune o intrigă legată de istoria lui reală — tu editezi, nu pornești de la zero.">Pick a district. Veil proposes a plot tied to its real history — you edit, not start from zero.</p></div></div>
+        <div class="cstep reveal"><span class="n">02</span><div><h4 data-en="Build steps on the map" data-ro="Construiește pașii pe hartă">Build steps on the map</h4><p data-en="Drop each step on its spot, set the geofence radius, write the riddle and progressive hints." data-ro="Fixezi fiecare pas la locul lui, setezi raza geofence, scrii ghicitoarea și indiciile progresive.">Drop each step on its spot, set the geofence radius, write the riddle and progressive hints.</p></div></div>
+        <div class="cstep reveal"><span class="n">03</span><div><h4 data-en="Price & submit for review" data-ro="Stabilește prețul & trimite la verificare">Price &amp; submit for review</h4><p data-en="Set a price, attach merchant offers, send it to the Admin queue. Most games clear review in 48h." data-ro="Stabilești un preț, atașezi oferte de la localuri, îl trimiți în coada Admin. Majoritatea trec verificarea în 48h.">Set a price, attach merchant offers, send it to review — most clear in 48h.</p></div></div>
+        <div class="cstep reveal"><span class="n">04</span><div><h4 data-en="Earn on every run" data-ro="Câștigi la fiecare partidă">Earn on every run</h4><p data-en="Players buy, play, rate. You keep 70% of every ticket, paid out via Stripe Connect." data-ro="Jucătorii cumpără, joacă, evaluează. Păstrezi 70% din fiecare bilet, plătit prin Stripe Connect.">Players buy, play, rate. You keep 70% of every ticket, paid via Stripe Connect.</p></div></div>
+      </div>
+    </div>
+    <div class="creator-panel reveal" aria-hidden="true">
+      <div class="cp-bar"><span class="cp-dot"></span><span class="cp-dot"></span><span class="cp-dot"></span><span style="margin-left:8px" data-en="Creator Studio — “The Lion's Gate”" data-ro="Creator Studio — „Poarta Leului”">Creator Studio — “The Lion's Gate”</span></div>
+      <div class="cp-body">
+        <div class="cp-row"><span class="k" data-en="District" data-ro="Cartier">District</span><span class="v">Centrul Vechi</span></div>
+        <div class="cp-row"><span class="k" data-en="Steps placed" data-ro="Pași plasați">Steps placed</span><span class="v num">5 / 5</span></div>
+        <div class="cp-row"><span class="k" data-en="Avg. play time" data-ro="Durată medie">Avg. play time</span><span class="v num">42 min</span></div>
+        <div class="cp-row"><span class="k" data-en="Merchant offers" data-ro="Oferte locale">Merchant offers</span><span class="v num">2</span></div>
+        <div class="cp-row"><span class="k" data-en="Review status" data-ro="Stare verificare">Review status</span><span class="v" style="color:var(--success)">● <span data-en="Approved" data-ro="Aprobat">Approved</span></span></div>
+        <div class="cp-earn"><span class="muted" style="font-family:var(--grotesk);font-size:.8rem" data-en="Earnings · last 30 days" data-ro="Câștiguri · ultimele 30 zile">Earnings · last 30 days</span><span class="big num">4.820 lei</span></div>
+      </div>
+    </div>
+    </div>
+    <div style="text-align:center;margin-top:44px">
+      <a class="btn btn-primary reveal" href="dashboard.html" data-en="Open Creator Studio" data-ro="Deschide Creator Studio">Open Creator Studio</a>
+    </div>
+  </div>
+</section>
+
+<!-- ============================ COMPETITIONS ============================ -->
+<section class="sec" id="competitions">
+  <div class="wrap">
+    <div class="comp reveal">
+      <div class="wrap2">
+        <p class="eyebrow" data-en="This weekend · București" data-ro="Weekendul acesta · București">This weekend · București</p>
+        <h2><span style="display:block" data-en="The Night Race." data-ro="Cursa Nopții.">The Night Race.</span><span style="display:block" data-en="One city, one prize pool." data-ro="Un oraș, un fond de premii.">One city, one prize pool.</span></h2>
+        <div class="pool num" data-count="42000" data-prefix="" data-suffix=" lei">0 lei</div>
+        <p class="muted" style="color:#8C8CA1;max-width:46ch" data-en="Buy in for 30 lei, run the old-city route against the clock, and split the pool with the fastest crews of the night." data-ro="Intri cu 30 lei, parcurgi traseul orașului vechi contra cronometru și împarți fondul cu cele mai rapide echipe ale nopții.">Buy in for 30 lei, run the old-city route against the clock, and split the pool with the fastest crews of the night.</p>
+        <div class="tiers">
+          <div class="tier"><div class="pl" data-en="1st place" data-ro="Locul 1">1st place</div><div class="amt num">21.000 lei</div><small data-en="+ permanent city crown" data-ro="+ coroana orașului">+ permanent city crown</small></div>
+          <div class="tier"><div class="pl" data-en="2nd place" data-ro="Locul 2">2nd place</div><div class="amt num">12.600 lei</div><small data-en="+ next season seeded" data-ro="+ calificare sezonul viitor">+ next season seeded</small></div>
+          <div class="tier"><div class="pl" data-en="3rd place" data-ro="Locul 3">3rd place</div><div class="amt num">8.400 lei</div><small data-en="+ founder badge" data-ro="+ insignă fondator">+ founder badge</small></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================ PROOF ============================ -->
+<section class="sec" id="proof" style="padding-top:0">
+  <div class="wrap">
+    <div class="sec-head reveal"><p class="eyebrow" data-en="The city, so far" data-ro="Orașul, până acum">The city, so far</p></div>
+    <div class="stats">
+      <div class="stat reveal"><div class="v num" data-count="14">0</div><div class="l" data-en="Live games in București" data-ro="Jocuri live în București">Live games in București</div></div>
+      <div class="stat reveal"><div class="v num" data-count="38000" data-suffix="+">0</div><div class="l" data-en="Steps solved on the street" data-ro="Pași rezolvați în stradă">Steps solved on the street</div></div>
+      <div class="stat reveal"><div class="v num" data-count="120" data-suffix="+">0</div><div class="l" data-en="Creators earning" data-ro="Creatori care câștigă">Creators earning</div></div>
+      <div class="stat reveal"><div class="v num" data-count="47" data-suffix=" min">0</div><div class="l" data-en="Average playthrough" data-ro="Durată medie">Average playthrough</div></div>
+    </div>
+    <div class="quotes">
+      <div class="quote reveal"><p data-en="“We thought we knew Centrul Vechi. We'd walked past the gate a hundred times and never once looked up.”" data-ro="„Credeam că știm Centrul Vechi. Trecuserăm de poartă de o sută de ori și nu ne uitaserăm niciodată în sus.”">“We thought we knew Centrul Vechi. We'd walked past the gate a hundred times and never once looked up.”</p><div class="who" data-en="— Ana & Matei · finished “The Lion's Gate” in 39 min" data-ro="— Ana & Matei · au terminat „Poarta Leului” în 39 min">— Ana &amp; Matei · finished “The Lion's Gate” in 39 min</div></div>
+      <div class="quote reveal"><p data-en="“I wrote a game about my own street. Last month it paid my rent. The city kept its secret right up until the AR opened.”" data-ro="„Am scris un joc despre strada mea. Luna trecută mi-a plătit chiria. Orașul și-a păstrat secretul până când s-a deschis AR-ul.”">“I wrote a game about my own street. Last month it paid my rent.”</p><div class="who" data-en="— Dragoș · creator, 3 published games" data-ro="— Dragoș · creator, 3 jocuri publicate">— Dragoș · creator, 3 published games</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================ FINAL CTA ============================ -->
+<section class="final" id="download">
+  <div class="wrap">
+    <img class="mark logo-dark" src="mqr9xmqv-veil-logo_wordmark-dark-theme.png" alt="Veil" />
+    <img class="mark logo-light" src="mqr9xs3a-veil-logo_wordmark.png" alt="Veil" />
+    <h2 class="reveal"><span style="display:block" data-en="The city is waiting." data-ro="Orașul așteaptă.">The city is waiting.</span><span style="display:block;color:var(--primary)" data-en="Reveal it." data-ro="Dezvăluie-l.">Reveal it.</span></h2>
+    <div class="final-cta reveal">
+      <div class="badges">
+        <a class="badge" href="#"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M16.4 12.7c0-2 1.6-3 1.7-3-.9-1.4-2.4-1.6-2.9-1.6-1.2-.1-2.4.7-3 .7-.6 0-1.6-.7-2.6-.7-1.3 0-2.6.8-3.3 2-1.4 2.5-.4 6.1 1 8.1.7 1 1.4 2.1 2.5 2 1-.1 1.3-.6 2.5-.6s1.5.6 2.6.6 1.7-1 2.4-2c.7-1.1 1-2.2 1-2.3 0 0-1.9-.7-2-2.7zM14.6 5.6c.5-.7.9-1.6.8-2.6-.8 0-1.7.5-2.3 1.2-.5.6-.9 1.5-.8 2.4.9.1 1.8-.4 2.3-1z"/></svg><span class="bt"><small data-en="Download on the" data-ro="Descarcă din">Download on the</small><span>App Store</span></span></a>
+        <a class="badge" href="#"><svg viewBox="0 0 24 24"><path d="M3.6 2.3c-.2.2-.3.5-.3.9v17.6c0 .4.1.7.3.9l9.3-9.7-9.3-9.7z" fill="#34A853"/><path d="M16.3 8.4 12.9 12l3.4 3.6 4-2.3c.7-.4.7-1.4 0-1.8l-4-2.3z" fill="#FBBC04"/><path d="m12.9 12-9.3 9.7c.3.3.8.4 1.3.1l11.4-6.2L12.9 12z" fill="#EA4335"/><path d="M12.9 12 16.3 8.4 4.9 2.2c-.5-.3-1-.2-1.3.1L12.9 12z" fill="#4285F4"/></svg><span class="bt"><small data-en="Get it on" data-ro="Disponibil pe">Get it on</small><span>Google Play</span></span></a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================ FOOTER ============================ -->
+<footer>
+  <div class="wrap">
+    <div class="foot-grid">
+      <div class="foot-brand">
+        <a class="brand" href="index.html"><img class="logo-dark" src="mqr9xmqv-veil-logo_wordmark-dark-theme.png" alt="Veil" style="height:40px"/><img class="logo-light" src="mqr9xs3a-veil-logo_wordmark.png" alt="Veil" style="height:40px"/></a>
+        <p data-en="Outdoor AR escape games rooted in real cities. Reveal the city." data-ro="Jocuri AR în aer liber, ancorate în orașe reale. Dezvăluie orașul.">Outdoor AR escape games rooted in real cities. Reveal the city.</p>
+      </div>
+      <div><h5 data-en="Play" data-ro="Joacă">Play</h5><a href="#world" data-en="Browse games" data-ro="Explorează jocuri">Browse games</a><a href="#competitions" data-en="Competitions" data-ro="Competiții">Competitions</a><a href="#features" data-en="City-guide mode" data-ro="Mod ghid">City-guide mode</a><a href="#world" data-en="Leaderboards" data-ro="Clasamente">Leaderboards</a></div>
+      <div><h5 data-en="Build" data-ro="Construiește">Build</h5><a href="dashboard.html" data-en="Creator Studio" data-ro="Creator Studio">Creator Studio</a><a href="dashboard.html" data-en="Merchant Portal" data-ro="Portal Local">Merchant Portal</a><a href="dashboard.html" data-en="Admin Console" data-ro="Consolă Admin">Admin Console</a><a href="#creator" data-en="Payouts" data-ro="Plăți">Payouts</a></div>
+      <div><h5 data-en="Company" data-ro="Companie">Company</h5><a href="#" data-en="About" data-ro="Despre">About</a><a href="#" data-en="Cities" data-ro="Orașe">Cities</a><a href="#" data-en="Privacy" data-ro="Confidențialitate">Privacy</a><a href="#" data-en="Terms" data-ro="Termeni">Terms</a></div>
+    </div>
+    <div class="foot-bottom">
+      <span data-en="© 2026 Veil. Made for the streets of București." data-ro="© 2026 Veil. Făcut pentru străzile Bucureștiului.">© 2026 Veil. Made for the streets of București.</span>
+      <div style="display:flex;align-items:center;gap:12px">
+        <button class="icon-btn" id="themeBtn" aria-label="Toggle theme">
+          <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+          <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="4.2"/><path d="M12 2v2.4M12 19.6V22M4.2 4.2l1.7 1.7M18.1 18.1l1.7 1.7M2 12h2.4M19.6 12H22M4.2 19.8l1.7-1.7M18.1 5.9l1.7-1.7"/></svg>
+        </button>
+        <div class="foot-lang" role="group" aria-label="Language">
+          <button data-lang="en">English</button><button data-lang="ro">Română</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<!-- GSAP (UMD) -->
+<script src="https://unpkg.com/gsap@3.12.5/dist/gsap.min.js"></script>
+<script src="https://unpkg.com/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+<script type="importmap">
+{ "imports": { "three": "https://unpkg.com/three@0.160.0/build/three.module.js" } }
+</script>
+
+<script>
+/* ===================== THEME + LANGUAGE (no framework needed) ===================== */
+(function(){
+  const root=document.documentElement;
+  const savedT=localStorage.getItem('veil-theme'); if(savedT==='light') root.classList.add('light');
+  document.getElementById('themeBtn').addEventListener('click',()=>{
+    root.classList.toggle('light');
+    localStorage.setItem('veil-theme', root.classList.contains('light')?'light':'dark');
+    if(window.__veilMapTheme)window.__veilMapTheme();
+  });
+  function applyLang(l){
+    document.documentElement.lang=l;
+    document.querySelectorAll('[data-en]').forEach(el=>{ const t=el.getAttribute('data-'+l); if(t!=null) el.textContent=t; });
+    document.querySelectorAll('[data-lang]').forEach(b=>b.classList.toggle('on', b.getAttribute('data-lang')===l));
+    localStorage.setItem('veil-lang',l);
+  }
+  document.querySelectorAll('[data-lang]').forEach(b=>b.addEventListener('click',()=>applyLang(b.getAttribute('data-lang'))));
+  window.__veilApplyLang=applyLang;
+  applyLang(localStorage.getItem('veil-lang')||'en');
+})();
+
+/* ===================== SEAM-OF-LIGHT INTRO ===================== */
+(function(){
+  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const seam=document.getElementById('seam'), line=document.getElementById('seamLine');
+  if(reduce){ seam.classList.add('done'); setTimeout(()=>seam.remove(),300); return; }
+  // point in the centre → grow into a vertical line (both ways) → sweep open horizontally → fade to reveal the hero
+  gsap.timeline()
+    .set(line,{width:2,height:2,opacity:1})
+    .to(line,{height:'100vh',duration:.55,ease:'power3.inOut'})
+    .to(line,{width:'100vw',duration:.5,ease:'power3.inOut'},'+=.04')
+    .to(seam,{opacity:0,duration:.45,ease:'power2.out',onComplete:()=>seam.remove()},'-=.08');
+})();
+
+/* ===================== NAV: scrolled state · scroll cue · mobile menu · active link ===================== */
+const navEl=document.getElementById('nav');
+const scrollCue=document.querySelector('.scroll-cue');
+addEventListener('scroll',()=>{
+  navEl.classList.toggle('scrolled',scrollY>40);
+  if(scrollCue) scrollCue.classList.toggle('hide', scrollY > innerHeight*0.55);
+},{passive:true});
+
+// mobile menu overlay
+(function(){
+  const overlay=document.getElementById('navOverlay'), toggle=document.getElementById('navToggle'), close=document.getElementById('navClose');
+  if(!overlay||!toggle)return;
+  const open=v=>{overlay.classList.toggle('open',v);toggle.setAttribute('aria-expanded',v);overlay.setAttribute('aria-hidden',!v);document.body.style.overflow=v?'hidden':'';};
+  toggle.addEventListener('click',()=>open(true));
+  close.addEventListener('click',()=>open(false));
+  overlay.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>open(false)));
+})();
+
+// active nav link via scroll-spy
+(function(){
+  const ids=['world','features','creator','competitions'];
+  const links=[...document.querySelectorAll('.nav-links a, .nav-overlay a')];
+  const setActive=id=>links.forEach(a=>a.classList.toggle('active', a.getAttribute('href')==='#'+id));
+  if(!('IntersectionObserver' in window))return;
+  const io=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting)setActive(e.target.id);});},{rootMargin:'-45% 0px -50% 0px',threshold:0});
+  ids.forEach(id=>{const s=document.getElementById(id); if(s)io.observe(s);});
+})();
+
+/* ===================== GSAP reveals + hero + count-up + map ===================== */
+gsap.registerPlugin(ScrollTrigger);
+gsap.matchMedia().add('(prefers-reduced-motion: no-preference)',()=>{
+  // hero reveal — line + accent rise into place (no per-word split, keeps "Reveal it." intact)
+  gsap.from('#heroH1 .h-line, #heroH1 .h-accent',{yPercent:55,opacity:0,duration:.95,ease:'power3.out',stagger:.12,delay:1.5});
+  gsap.from('.hero .eyebrow,.hero-sub,.hero-cta',{y:24,opacity:0,duration:.8,ease:'power3.out',stagger:.12,delay:1.75});
+
+  // generic scroll reveals
+  ScrollTrigger.batch('.reveal',{start:'top 86%',onEnter:b=>gsap.to(b,{opacity:1,y:0,filter:'blur(0px)',duration:.7,ease:'power2.out',stagger:.08,overwrite:true})});
+
+  // count-up
+  document.querySelectorAll('[data-count]').forEach(el=>{
+    const end=+el.getAttribute('data-count'), pre=el.getAttribute('data-prefix')||'', suf=el.getAttribute('data-suffix')||'';
+    ScrollTrigger.create({trigger:el,start:'top 88%',once:true,onEnter:()=>{
+      const o={v:0}; gsap.to(o,{v:end,duration:1.6,ease:'power2.out',onUpdate:()=>{
+        el.textContent=pre+Math.floor(o.v).toLocaleString(document.documentElement.lang==='ro'?'ro-RO':'en-US')+suf;
+      }});
+    }});
+  });
+});
+// reduced-motion: make reveals visible
+gsap.matchMedia().add('(prefers-reduced-motion: reduce)',()=>{
+  gsap.set('.reveal',{opacity:1,y:0,filter:'none'});
+  document.querySelectorAll('[data-count]').forEach(el=>{const pre=el.getAttribute('data-prefix')||'',suf=el.getAttribute('data-suffix')||'';el.textContent=pre+(+el.getAttribute('data-count')).toLocaleString()+suf;});
+});
+
+/* ===================== STYLIZED BUCHAREST MAP ===================== */
+(function(){
+  const svg=document.getElementById('mapSvg'), streets=document.getElementById('mapStreets'), canvas=document.getElementById('mapCanvas');
+  const buildings=document.getElementById('mapBuildings'), labels=document.getElementById('mapLabels');
+  // boulevards + minor street grid
+  let sd='';
+  ['M80 600 L820 30','M1120 560 L360 40','M-20 250 L1220 215','M-20 400 L1220 360','M520 -20 L600 660','M860 -20 L900 660']
+    .forEach(p=>sd+=`<path class="blvd" d="${p}"/>`);
+  for(let i=0;i<15;i++){const y=60+i*40; sd+=`<path d="M0 ${y} L1200 ${y-14}"/>`;}
+  for(let i=0;i<20;i++){const x=40+i*62; sd+=`<path d="M${x} 0 L${x+18} 640"/>`;}
+  streets.innerHTML=sd;
+  // building footprints — north of the river, skipping the park
+  const inPark=(x,y)=>x<340&&y<280;
+  let bd='';
+  for(let gx=352;gx<1170;gx+=60){
+    for(let gy=60;gy<440;gy+=50){
+      if(Math.random()<.2)continue;
+      if(gy>380&&gx<700)continue;            // river band
+      if(inPark(gx,gy))continue;
+      const w=22+Math.random()*30,h=16+Math.random()*24,ox=gx+Math.random()*8,oy=gy+Math.random()*6;
+      bd+=`<rect x="${ox.toFixed(0)}" y="${oy.toFixed(0)}" width="${w.toFixed(0)}" height="${h.toFixed(0)}" rx="1.5"/>`;
+    }
+  }
+  // denser old-town cluster (Centrul Vechi)
+  for(let gx=430;gx<840;gx+=28){for(let gy=300;gy<420;gy+=24){if(Math.random()<.32)continue;bd+=`<rect x="${gx}" y="${gy}" width="${(14+Math.random()*12).toFixed(0)}" height="${(11+Math.random()*9).toFixed(0)}" rx="1"/>`;}}
+  buildings.innerHTML=bd;
+  // place labels: park, river, districts + tourist objectives
+  labels.innerHTML=`
+    <text x="120" y="196">Parcul Cișmigiu</text>
+    <text class="water" x="250" y="528" transform="rotate(-7 250 528)">Dâmbovița</text>
+    <text class="obj" x="452" y="296">Centrul Vechi</text>
+    <text class="obj" x="916" y="244">Calea Victoriei</text>
+    <text class="obj" x="700" y="150">Bd. Magheru</text>`;
+  const pins=[
+    {x:46,y:52,en:['The Lion\'s Gate','Curtea Veche · 5 steps · Hard · 240 m'],ro:['Poarta Leului','Curtea Veche · 5 pași · Greu · 240 m']},
+    {x:62,y:40,en:['Whispers of 1724','Stavropoleos · 4 steps · Medium · 180 m'],ro:['Șoapte din 1724','Stavropoleos · 4 pași · Mediu · 180 m']},
+    {x:33,y:64,en:['The Bank That Watched','CEC Palace · 6 steps · Hard · 320 m'],ro:['Banca Care Privea','Palatul CEC · 6 pași · Greu · 320 m']},
+    {x:74,y:58,en:['Manuc\'s Bargain','Hanul lui Manuc · 5 steps · Medium · 210 m'],ro:['Târgul lui Manuc','Hanul lui Manuc · 5 pași · Mediu · 210 m']},
+    {x:55,y:24,en:['The Glass Arcade','Pasajul Macca · 3 steps · Easy · 120 m'],ro:['Pasajul de Sticlă','Pasajul Macca · 3 pași · Ușor · 120 m']},
+    {x:84,y:34,en:['North of the Arch','Arcul de Triumf · 7 steps · Hard · 400 m'],ro:['La Nord de Arc','Arcul de Triumf · 7 pași · Greu · 400 m']}
+  ];
+  const pinSvg='<svg viewBox="0 0 21 29"><path d="M20.099 10.0495C20.099 15.5997 10.0495 29 10.0495 29C10.0495 29 0 15.5997 0 10.0495C0 4.49932 4.49932 0 10.0495 0C15.5997 0 20.099 4.49932 20.099 10.0495Z" fill="#D9AC55"/><path d="M5.7 6.7 L10.05 11.9 L14.4 6.7" fill="none" stroke="#0A0B14" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  pins.forEach((p)=>{
+    const el=document.createElement('div'); el.className='pin'; el.style.left=p.x+'%'; el.style.top=p.y+'%';
+    el.innerHTML=pinSvg+'<div class="pop"><b></b><span class="meta"></span></div>';
+    const fill=()=>{const l=document.documentElement.lang==='ro'?p.ro:p.en; el.querySelector('b').textContent=l[0]; el.querySelector('.meta').textContent=l[1];};
+    fill(); el._fill=fill; canvas.appendChild(el);
+  });
+  window.__veilMapTheme=()=>document.querySelectorAll('.pin').forEach(p=>p._fill&&p._fill());
+  // re-fill on language change
+  const origLang=window.__veilApplyLang;
+  window.__veilApplyLang=function(l){origLang(l);window.__veilMapTheme&&window.__veilMapTheme();};
+  // stagger drop-in
+  if(reduce){gsap.set('.pin',{scale:1});}
+  else{
+    ScrollTrigger.create({trigger:canvas,start:'top 75%',once:true,onEnter:()=>{
+      gsap.to('.pin',{scale:1,duration:.6,ease:'back.out(1.7)',stagger:.09});
+    }});
+  }
+})();
+
+/* ===================== IMMERSIVE THREE.JS JOURNEY ===================== */
+(function(){
+  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const dots=[...document.querySelectorAll('#journeyDots i')];
+  const screens=[...document.querySelectorAll('.screen')];
+  const push=document.getElementById('pushNotif');
+  const mapAnim=document.getElementById('routeMotion');
+  const hudStep=document.getElementById('hudStep'), hudTimer=document.getElementById('hudTimer');
+  const beatTitle=document.getElementById('beatTitle');
+  const beatNames={en:['On the route','At the checkpoint','A merchant interrupts','You solved it','Climbing the board']
+                  ,ro:['Pe traseu','La punctul de control','Un local te întrerupe','Ai rezolvat','Urci în clasament']};
+  let cur=-1;
+  function setBeat(i){
+    dots.forEach((d,k)=>d.classList.toggle('on',k<=i));
+    screens.forEach(s=>s.classList.toggle('on',+s.dataset.screen===i));
+    push.classList.toggle('on',i===2);
+    if(i!==cur){ cur=i; if(i===0&&mapAnim){try{mapAnim.beginElement();}catch(e){}} }
+    const l=document.documentElement.lang==='ro'?'ro':'en';
+    beatTitle.textContent=beatNames[l][i];
+    hudStep.textContent='STEP '+(i+1)+' / 5';
+    const times=['12:48','11:21','11:21','11:04','11:02'];
+    hudTimer.textContent=times[i];
+    hudTimer.classList.toggle('paused',i===2);
+  }
+  setBeat(0);
+
+  if(reduce){ document.getElementById('sceneFallback').classList.add('show'); setBeat(0); return; }
+
+  // Build the scene with Three.js; fall back gracefully if module fails to load.
+  import('three').then((THREE)=>{
+    const canvas=document.getElementById('scene-canvas');
+    const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true});
+    renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+    const scene=new THREE.Scene();
+    const INK=new THREE.Color('#0a0b14');
+    scene.fog=new THREE.FogExp2(INK,0.018);
+    const cam=new THREE.PerspectiveCamera(46,1,0.1,200);
+
+    function resize(){const w=canvas.clientWidth,h=canvas.clientHeight;renderer.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();}
+
+    // ground
+    const ground=new THREE.Mesh(new THREE.PlaneGeometry(60,400),new THREE.MeshStandardMaterial({color:'#0c0e1a',roughness:.95,metalness:0}));
+    ground.rotation.x=-Math.PI/2; scene.add(ground);
+    // wet cobble shimmer
+    const cobble=new THREE.Mesh(new THREE.PlaneGeometry(7,400),new THREE.MeshStandardMaterial({color:'#13162a',roughness:.4,metalness:.3}));
+    cobble.rotation.x=-Math.PI/2; cobble.position.y=0.01; scene.add(cobble);
+
+    // night façades — old-town blocks with shopfronts, framed windows, cornices
+    const plaster=()=>{const warm=Math.random()<.62;return new THREE.MeshStandardMaterial({color:new THREE.Color().setHSL(warm?.06+Math.random()*.05:.6,warm?.26:.1,.10+Math.random()*.06),roughness:.94});};
+    const frameMat=new THREE.MeshStandardMaterial({color:'#0c0d18',roughness:.8});
+    const cornMat=new THREE.MeshStandardMaterial({color:new THREE.Color().setHSL(.07,.14,.13),roughness:.9});
+    const winWarm=new THREE.MeshStandardMaterial({color:'#3a2a12',emissive:new THREE.Color('#ffbe6a'),emissiveIntensity:1.6,roughness:.4});
+    const winCool=new THREE.MeshStandardMaterial({color:'#16203a',emissive:new THREE.Color('#a8d4ff'),emissiveIntensity:1.25,roughness:.4});
+    const winOff=new THREE.MeshStandardMaterial({color:'#10121f',roughness:.55,metalness:.25});
+    const shopWarm=new THREE.MeshStandardMaterial({color:'#2a1c0e',emissive:new THREE.Color('#ffcf94'),emissiveIntensity:1.35,roughness:.4});
+    const winGeo=new THREE.PlaneGeometry(.62,.92), frameGeo=new THREE.BoxGeometry(.16,1.18,.82);
+    let bx=2;
+    while(bx>-124){
+      const bw=5+Math.random()*3, thick=6;
+      for(const side of [-1,1]){
+        const hgt=7+Math.random()*9, cz=bx-bw/2, wallX=side*(7.6-thick/2);
+        const b=new THREE.Mesh(new THREE.BoxGeometry(thick,hgt,bw-0.3),plaster()); b.position.set(side*7.6,hgt/2,cz); scene.add(b);
+        const corn=new THREE.Mesh(new THREE.BoxGeometry(thick+0.3,.4,bw+0.15),cornMat); corn.position.set(side*7.6,hgt-0.22,cz); scene.add(corn);
+        const roof=new THREE.Mesh(new THREE.BoxGeometry(thick-0.7,.55,bw-0.8),frameMat); roof.position.set(side*7.6,hgt+0.28,cz); scene.add(roof);
+        // ground-floor shopfront
+        const shopFrame=new THREE.Mesh(new THREE.BoxGeometry(.16,2.0,bw-0.6),frameMat); shopFrame.position.set(wallX,1.0,cz); scene.add(shopFrame);
+        const shop=new THREE.Mesh(new THREE.PlaneGeometry(bw-1.1,1.6),winOff); shop.position.set(wallX-side*0.16,1.0,cz); shop.rotation.y=side<0?Math.PI/2:-Math.PI/2; scene.add(shop);
+        // upper-floor framed windows
+        const cols=Math.max(2,Math.min(3,Math.round((bw-1)/1.7)));
+        const rows=Math.min(3,Math.max(1,Math.floor((hgt-3)/2.0)));
+        for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){
+          const wz=cz-(bw-1.6)/2+(cols>1?c*((bw-1.6)/(cols-1)):0);
+          const wy=2.9+r*1.95; if(wy>hgt-0.7)continue;
+          const fr=new THREE.Mesh(frameGeo,frameMat); fr.position.set(wallX,wy,wz); scene.add(fr);
+          const k=Math.random();
+          const pane=new THREE.Mesh(winGeo,k<.6?winWarm:(k<.82?winCool:winOff));
+          pane.position.set(wallX-side*0.16,wy,wz); pane.rotation.y=side<0?Math.PI/2:-Math.PI/2; scene.add(pane);
+        }
+      }
+      bx-=bw+0.35;
+    }
+    // statue — bronze voievod on a stone pedestal ~ z -18
+    const stoneMat=new THREE.MeshStandardMaterial({color:'#3a3b46',roughness:.96});
+    const bronze=new THREE.MeshStandardMaterial({color:'#5c6b54',roughness:.5,metalness:.55});
+    const statue=new THREE.Group(); statue.position.set(0,0,-18);
+    const ped0=new THREE.Mesh(new THREE.BoxGeometry(2.6,.4,2.6),stoneMat); ped0.position.y=.2; statue.add(ped0);
+    const ped1=new THREE.Mesh(new THREE.BoxGeometry(2.0,.4,2.0),stoneMat); ped1.position.y=.6; statue.add(ped1);
+    const plinth=new THREE.Mesh(new THREE.BoxGeometry(1.4,2.0,1.4),stoneMat); plinth.position.y=1.7; statue.add(plinth);
+    const pedCap=new THREE.Mesh(new THREE.BoxGeometry(1.6,.2,1.6),stoneMat); pedCap.position.y=2.8; statue.add(pedCap);
+    // bronze figure standing on the plinth, right arm raised pointing past the gate
+    const fig=new THREE.Group(); fig.position.y=2.9; statue.add(fig);
+    const robe=new THREE.Mesh(new THREE.CylinderGeometry(.34,.6,1.7,18),bronze); robe.position.y=.85; fig.add(robe);
+    const sTorso=new THREE.Mesh(new THREE.CapsuleGeometry(.3,.5,8,16),bronze); sTorso.position.y=1.9; sTorso.scale.set(1.08,1,.8); fig.add(sTorso);
+    const sHead=new THREE.Mesh(new THREE.SphereGeometry(.22,22,22),bronze); sHead.position.y=2.52; fig.add(sHead);
+    const sHat=new THREE.Mesh(new THREE.CylinderGeometry(.2,.24,.22,16),bronze); sHat.position.y=2.7; fig.add(sHat);
+    const aLstat=new THREE.Mesh(new THREE.CapsuleGeometry(.08,.72,6,12),bronze); aLstat.position.set(-.34,1.86,0); aLstat.rotation.z=.16; fig.add(aLstat);
+    const aRu=new THREE.Mesh(new THREE.CapsuleGeometry(.08,.5,6,12),bronze); aRu.position.set(.34,2.06,.04); aRu.rotation.z=-.95; fig.add(aRu);
+    const aRf=new THREE.Mesh(new THREE.CapsuleGeometry(.07,.5,6,12),bronze); aRf.position.set(.68,2.34,.16); aRf.rotation.z=-1.25; fig.add(aRf);
+    scene.add(statue);
+
+    // café warm window ~ z -52, side
+    const cafe=new THREE.Mesh(new THREE.PlaneGeometry(3.4,2.2),new THREE.MeshBasicMaterial({color:'#e8973a'}));
+    cafe.position.set(-4.9,2.3,-52); cafe.rotation.y=Math.PI/2; scene.add(cafe);
+    const cafeGlow=new THREE.PointLight('#E8973A',0,16,2); cafeGlow.position.set(-4,2.6,-52); scene.add(cafeGlow);
+    // illuminated "CĂRTUREȘTI CAFE" sign on the merchant building (canvas texture)
+    const signCanvas=document.createElement('canvas'); signCanvas.width=640; signCanvas.height=140;
+    const sx=signCanvas.getContext('2d');
+    sx.fillStyle='#0f0a05'; sx.fillRect(0,0,640,140);
+    sx.strokeStyle='rgba(255,206,143,.55)'; sx.lineWidth=4; sx.strokeRect(8,8,624,124);
+    sx.textAlign='center'; sx.textBaseline='middle';
+    sx.font='600 58px "Hedvig Letters Serif", Georgia, serif';
+    sx.shadowColor='#ffb957'; sx.shadowBlur=22; sx.fillStyle='#ffd79a';
+    sx.fillText('CĂRTUREȘTI CAFE',320,76);
+    const signTex=new THREE.CanvasTexture(signCanvas);
+    const signMat=new THREE.MeshBasicMaterial({map:signTex,transparent:true,opacity:.5});
+    const sign=new THREE.Mesh(new THREE.PlaneGeometry(3.2,.7),signMat);
+    sign.position.set(-4.45,4.0,-52); sign.rotation.y=Math.PI/2; scene.add(sign);
+
+    // ===== THE CHARACTER (jointed humanoid placeholder — swap for rigged GLTF) =====
+    // [GLTF SLOT] load('character.glb') → scene.add(gltf.scene); mixer = new AnimationMixer; scrub mixer.time from progress.
+    const figure=new THREE.Group();
+    const skin=new THREE.MeshStandardMaterial({color:'#c79a68',roughness:.66,metalness:0});
+    const hairM=new THREE.MeshStandardMaterial({color:'#211810',roughness:.85});
+    const coat=new THREE.MeshStandardMaterial({color:'#26304e',roughness:.8});
+    const coatD=new THREE.MeshStandardMaterial({color:'#1d2542',roughness:.85});
+    const legMat=new THREE.MeshStandardMaterial({color:'#23252f',roughness:.85});
+    const shoeMat=new THREE.MeshStandardMaterial({color:'#14151c',roughness:.55});
+    // head + hair + neck
+    const head=new THREE.Mesh(new THREE.SphereGeometry(.225,28,28),skin); head.position.y=2.02; head.scale.set(.92,1.08,.96); figure.add(head);
+    const hair=new THREE.Mesh(new THREE.SphereGeometry(.238,26,20,0,Math.PI*2,0,Math.PI*0.6),hairM); hair.position.set(0,2.06,-.02); figure.add(hair);
+    const neck=new THREE.Mesh(new THREE.CylinderGeometry(.085,.1,.18,14),skin); neck.position.y=1.82; figure.add(neck);
+    // torso (chest → waist) + hips
+    const body=new THREE.Mesh(new THREE.CapsuleGeometry(.27,.5,12,20),coat); body.position.y=1.5; body.scale.set(1.16,1,.72); figure.add(body);
+    const waist=new THREE.Mesh(new THREE.CapsuleGeometry(.22,.18,10,16),coatD); waist.position.y=1.12; waist.scale.set(1.08,1,.74); figure.add(waist);
+    const hips=new THREE.Mesh(new THREE.CapsuleGeometry(.21,.1,10,16),legMat); hips.position.y=.95; hips.scale.set(1.14,1,.78); figure.add(hips);
+    // shoulders
+    const shoulderGeo=new THREE.SphereGeometry(.115,16,16);
+    const shL=new THREE.Mesh(shoulderGeo,coat); shL.position.set(-.3,1.66,0); figure.add(shL);
+    const shR=new THREE.Mesh(shoulderGeo,coat); shR.position.set(.3,1.66,0); figure.add(shR);
+    // raised right arm (upper + forearm + hand) holding the phone
+    const armR=new THREE.Group(); armR.position.set(.3,1.66,0);
+    const armRu=new THREE.Mesh(new THREE.CapsuleGeometry(.082,.34,8,14),coat); armRu.position.set(.12,-.05,.05); armRu.rotation.z=-.75; armR.add(armRu);
+    const armRf=new THREE.Mesh(new THREE.CapsuleGeometry(.07,.3,8,14),skin); armRf.position.set(.27,.14,.32); armRf.rotation.x=-1.15; armR.add(armRf);
+    const handR=new THREE.Mesh(new THREE.SphereGeometry(.072,14,14),skin); handR.position.set(.29,.16,.5); armR.add(handR);
+    figure.add(armR);
+    // left arm group (swings): upper + forearm + hand
+    const armL=new THREE.Group(); armL.position.set(-.3,1.66,0);
+    const armLu=new THREE.Mesh(new THREE.CapsuleGeometry(.082,.36,8,14),coat); armLu.position.y=-.2; armL.add(armLu);
+    const armLf=new THREE.Mesh(new THREE.CapsuleGeometry(.07,.32,8,14),skin); armLf.position.y=-.56; armL.add(armLf);
+    const handL=new THREE.Mesh(new THREE.SphereGeometry(.072,14,14),skin); handL.position.y=-.74; armL.add(handL);
+    figure.add(armL);
+    // legs as groups so they can swing (thigh + calf + shoe)
+    function makeLeg(x){const g=new THREE.Group(); g.position.set(x,.92,0);
+      const thigh=new THREE.Mesh(new THREE.CapsuleGeometry(.105,.4,8,14),legMat); thigh.position.y=-.24; g.add(thigh);
+      const lo=new THREE.Group(); lo.position.y=-.5;
+      const calf=new THREE.Mesh(new THREE.CapsuleGeometry(.088,.4,8,14),legMat); calf.position.y=-.22; lo.add(calf);
+      const shoe=new THREE.Mesh(new THREE.BoxGeometry(.14,.1,.3),shoeMat); shoe.position.set(0,-.46,.07); lo.add(shoe);
+      g.add(lo); g._lo=lo; return g;}
+    const legL=makeLeg(-.13), legR=makeLeg(.13); figure.add(legL,legR);
+    // the Relic-lit phone in the raised hand
+    const phone=new THREE.Mesh(new THREE.BoxGeometry(.3,.56,.04),new THREE.MeshStandardMaterial({color:'#05060c'}));
+    const screen=new THREE.Mesh(new THREE.PlaneGeometry(.24,.46),new THREE.MeshBasicMaterial({color:'#D9AC55'}));
+    screen.position.z=.025; phone.add(screen);
+    phone.position.set(.5,1.86,.5); phone.rotation.set(-.6,0,-.15); figure.add(phone);
+    const phoneGlow=new THREE.PointLight('#D9AC55',2.4,5,2); phoneGlow.position.set(.5,1.86,.66); figure.add(phoneGlow);
+    figure.position.set(.6,0,0); figure.rotation.y=Math.PI; scene.add(figure);
+
+    // AR character — a luminous translucent voievod (hidden until beat 2)
+    const ghostMat=new THREE.MeshBasicMaterial({color:'#bfe6ff',transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false});
+    const ghost=new THREE.Group();
+    const gHead=new THREE.Mesh(new THREE.SphereGeometry(.25,18,18),ghostMat); gHead.position.y=2.5; ghost.add(gHead);
+    const gTorso=new THREE.Mesh(new THREE.CapsuleGeometry(.3,.7,8,14),ghostMat); gTorso.position.y=1.78; gTorso.scale.set(1,1,.72); ghost.add(gTorso);
+    const gRobe=new THREE.Mesh(new THREE.ConeGeometry(.62,1.6,18,1,true),ghostMat); gRobe.position.y=.85; ghost.add(gRobe);
+    const gArmL=new THREE.Mesh(new THREE.CapsuleGeometry(.09,.7,6,12),ghostMat); gArmL.position.set(-.34,1.82,0); gArmL.rotation.z=.32; ghost.add(gArmL);
+    const gArmR=new THREE.Mesh(new THREE.CapsuleGeometry(.09,.72,6,12),ghostMat); gArmR.position.set(.36,1.98,.12); gArmR.rotation.z=-.7; ghost.add(gArmR);
+    ghost.position.set(1.7,0,-17.1); ghost.scale.set(1.12,1.12,1.12); scene.add(ghost);
+    const ghostLight=new THREE.PointLight('#9fd8ff',0,9,2); ghostLight.position.set(1.7,2,-17.1); scene.add(ghostLight);
+
+    // lighting — night: low moonlight + warm lamp pools + window spill
+    scene.add(new THREE.HemisphereLight('#2c3760','#08090f',.7));
+    scene.add(new THREE.AmbientLight('#171f3a',.35));
+    const moon=new THREE.DirectionalLight('#b3c0e2',.6); moon.position.set(-8,16,6); scene.add(moon);
+    const fill=new THREE.DirectionalLight('#5a6fb0',.28); fill.position.set(10,8,-20); scene.add(fill);
+    // lamp posts down both sides of the street (geometry + light)
+    const poleMat=new THREE.MeshStandardMaterial({color:'#15171f',roughness:.55,metalness:.45});
+    const lampGlass=new THREE.MeshStandardMaterial({color:'#3a2c10',emissive:new THREE.Color('#ffce8f'),emissiveIntensity:2.4,roughness:.4});
+    function makeLamp(x,z){
+      const g=new THREE.Group(); g.position.set(x,0,z);
+      const inward=-Math.sign(x);
+      const base=new THREE.Mesh(new THREE.CylinderGeometry(.16,.22,.5,12),poleMat); base.position.y=.25; g.add(base);
+      const pole=new THREE.Mesh(new THREE.CylinderGeometry(.055,.08,4.6,12),poleMat); pole.position.y=2.55; g.add(pole);
+      const hx=inward*.8;
+      const arm=new THREE.Mesh(new THREE.CylinderGeometry(.04,.04,.9,8),poleMat); arm.position.set(hx*.5,4.7,0); arm.rotation.z=Math.PI/2; g.add(arm);
+      const cap=new THREE.Mesh(new THREE.CylinderGeometry(.02,.17,.32,8),poleMat); cap.position.set(hx,4.78,0); g.add(cap);
+      const bulb=new THREE.Mesh(new THREE.SphereGeometry(.15,14,14),lampGlass); bulb.position.set(hx,4.5,0); g.add(bulb);
+      const lp=new THREE.PointLight('#ffc078',6.5,17,2); lp.position.set(hx,4.4,0); g.add(lp);
+      scene.add(g);
+    }
+    for(let z=2;z>-118;z-=16){ makeLamp(-5.7,z); makeLamp(5.7,z-8); }
+    // extra warm fill running down the centre of the street
+    for(let z=0;z>-114;z-=12){
+      const cl=new THREE.PointLight('#ffd9a0',3.6,15,2); cl.position.set(0,4.4,z); scene.add(cl);
+    }
+    // gold accents lighting the gate / statue
+    const gateGlow=new THREE.PointLight('#D9AC55',10,20,2); gateGlow.position.set(0,5,-18); scene.add(gateGlow);
+    const gateGlow2=new THREE.PointLight('#D9AC55',5,15,2); gateGlow2.position.set(0,2,-30); scene.add(gateGlow2);
+    // soft key following the character
+    const charKey=new THREE.PointLight('#cfd6ee',3.2,10,2); charKey.position.set(.6,3,4); scene.add(charKey);
+
+
+    // camera keyframes per beat (pos + look target)
+    const KF=[
+      {p:[2.2,2.2,6],   t:[.4,1.7,-2]},   // 0 approach, frame figure + gate ahead
+      {p:[1.6,2.0,-9],  t:[.8,2.4,-18]},  // 1 push toward statue / ghost
+      {p:[-2.4,1.9,-44],t:[-4.4,2.2,-52]},// 2 turn to café
+      {p:[.4,2.3,-60],  t:[0,2.6,-78]},   // 3 continue down street, veil lifts
+      {p:[.2,3.4,-86],  t:[0,1.4,-104]}   // 4 pull up — win / overview
+    ];
+    function lerp(a,b,t){return a+(b-a)*t;}
+    function setCam(prog){
+      const seg=prog*(KF.length-1); let i=Math.floor(seg); if(i>=KF.length-1)i=KF.length-2; const f=seg-i;
+      const A=KF[i],B=KF[i+1];
+      cam.position.set(lerp(A.p[0],B.p[0],f),lerp(A.p[1],B.p[1],f),lerp(A.p[2],B.p[2],f));
+      cam.lookAt(lerp(A.t[0],B.t[0],f),lerp(A.t[1],B.t[1],f),lerp(A.t[2],B.t[2],f));
+      // character walks down the street with a simple gait cycle
+      figure.position.z=lerp(0,-100,prog); figure.position.x=.6+Math.sin(prog*8)*.05;
+      figure.rotation.y=Math.PI;
+      const wk=prog*46;
+      legL.rotation.x=Math.sin(wk)*.5; legL._lo.rotation.x=Math.max(0,-Math.cos(wk))*.7;
+      legR.rotation.x=Math.sin(wk+Math.PI)*.5; legR._lo.rotation.x=Math.max(0,-Math.cos(wk+Math.PI))*.7;
+      armL.rotation.x=Math.sin(wk+Math.PI)*.5;
+      body.position.y=1.5+Math.abs(Math.sin(wk))*.02; head.position.y=2.02+Math.abs(Math.sin(wk))*.02;
+      charKey.position.set(figure.position.x+.6,3.2,figure.position.z+3.5);
+      // ghost reveal during beat 1→2
+      const gv=Math.max(0,Math.min(1,(prog-0.18)/0.14))*Math.max(0,Math.min(1,1-(prog-0.42)/0.1));
+      ghostMat.opacity=gv*.85; ghostLight.intensity=gv*5; ghost.position.y=Math.sin(performance.now()*.001)*.1;
+      // café glow during beat 2
+      const cv=Math.max(0,Math.min(1,1-Math.abs(prog-0.5)/0.12));
+      cafeGlow.intensity=cv*9;
+      signMat.opacity=0.5+cv*0.5;
+    }
+
+    let progress=0;
+    setCam(0); resize();
+    function render(){ setCam(progress); renderer.render(scene,cam); requestAnimationFrame(render); }
+    requestAnimationFrame(render);
+    addEventListener('resize',resize);
+
+    // ScrollTrigger drives progress + beats
+    ScrollTrigger.create({
+      trigger:'#journeyTrack', start:'top top', end:'bottom bottom', scrub:.6,
+      onUpdate:self=>{ progress=self.progress; const b=Math.min(4,Math.floor(self.progress*5)); setBeat(b); }
+    });
+  }).catch(()=>{
+    // WebGL/module unavailable → graceful poster + static clues
+    document.getElementById('sceneFallback').classList.add('show');
+    clues.forEach(c=>c.classList.add('on'));
+  });
+})();
+</script>
+</body>
+</html>

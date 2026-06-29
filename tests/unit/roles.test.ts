@@ -1,26 +1,42 @@
 import { describe, it, expect } from "vitest";
-import { assertRole, UnauthorizedError, ForbiddenError } from "@/server/auth/roles";
+import { assertRole, hasRole, UnauthorizedError, ForbiddenError, type CurrentUser } from "@/server/auth/roles";
+
+const user = (roles: CurrentUser["roles"]): CurrentUser => ({ clerkId: "u1", roles, onboarded: true });
+
+describe("hasRole", () => {
+  it("is false for a null user", () => {
+    expect(hasRole(null, "creator")).toBe(false);
+  });
+
+  it("is true when the role is present", () => {
+    expect(hasRole(user(["player", "creator"]), "creator")).toBe(true);
+  });
+
+  it("is false when the role is absent", () => {
+    expect(hasRole(user(["player"]), "creator")).toBe(false);
+  });
+
+  it("lets admins satisfy any role", () => {
+    expect(hasRole(user(["admin"]), "merchant")).toBe(true);
+  });
+});
 
 describe("assertRole", () => {
   it("throws Unauthorized when there is no user", () => {
     expect(() => assertRole(null, "creator")).toThrow(UnauthorizedError);
   });
 
-  it("throws Forbidden when the role does not match", () => {
-    expect(() => assertRole({ clerkId: "u1", role: "player" }, "creator")).toThrow(ForbiddenError);
+  it("throws Forbidden when the role is missing", () => {
+    expect(() => assertRole(user(["player"]), "creator")).toThrow(ForbiddenError);
   });
 
-  it("passes when the role matches", () => {
-    expect(assertRole({ clerkId: "u1", role: "creator" }, "creator")).toEqual({
-      clerkId: "u1",
-      role: "creator",
-    });
+  it("passes when the role is held", () => {
+    const u = user(["player", "creator"]);
+    expect(assertRole(u, "creator")).toBe(u);
   });
 
   it("lets admins pass any role requirement", () => {
-    expect(assertRole({ clerkId: "u1", role: "admin" }, "creator")).toEqual({
-      clerkId: "u1",
-      role: "admin",
-    });
+    const u = user(["admin"]);
+    expect(assertRole(u, "creator")).toBe(u);
   });
 });

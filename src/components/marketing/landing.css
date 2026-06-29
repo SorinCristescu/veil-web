@@ -1,0 +1,1920 @@
+/* Landing-page visuals, ported from the design export and scoped under
+   `.veil-landing`. Theme is driven by the `.light` / `.dark` class that
+   next-themes sets on <html> (dark is the default). */
+
+/* Seam-of-light intro: point → vertical line → horizontal expand → part.
+   The core grows from a point to a full-screen sheet, then hands off to two
+   halves that retract outward from the centre, parting like a veil. */
+.veil-seam {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  overflow: hidden;
+  pointer-events: none;
+}
+.veil-seam-core {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 2px;
+  height: 2px;
+  border-radius: 3px;
+  background: #d9ac55;
+  box-shadow: 0 0 40px 8px rgba(217, 172, 85, 0.85);
+  animation: veil-core 1.4s cubic-bezier(0.65, 0, 0.35, 1) forwards;
+}
+@keyframes veil-core {
+  0% {
+    width: 2px;
+    height: 2px;
+  }
+  18% {
+    width: 2px;
+    height: 100vh;
+  }
+  40% {
+    width: 100vw;
+    height: 100vh;
+    box-shadow: none;
+  }
+  44% {
+    width: 100vw;
+    height: 100vh;
+    opacity: 1;
+  }
+  45%,
+  100% {
+    width: 100vw;
+    height: 100vh;
+    opacity: 0;
+  }
+}
+.veil-seam-half {
+  position: absolute;
+  top: 0;
+  height: 100%;
+  width: 50.2vw;
+  background: #d9ac55;
+  opacity: 0;
+}
+.veil-seam-half.left {
+  left: 0;
+  transform-origin: left center;
+  animation: veil-part 1.4s cubic-bezier(0.76, 0, 0.24, 1) forwards;
+}
+.veil-seam-half.right {
+  right: 0;
+  transform-origin: right center;
+  animation: veil-part 1.4s cubic-bezier(0.76, 0, 0.24, 1) forwards;
+}
+@keyframes veil-part {
+  0%,
+  44% {
+    opacity: 0;
+    transform: scaleX(1);
+  }
+  45% {
+    opacity: 1;
+    transform: scaleX(1);
+  }
+  100% {
+    opacity: 1;
+    transform: scaleX(0);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .veil-seam {
+    display: none;
+  }
+}
+
+.veil-landing {
+  --ink: #0a0b14;
+  --onyx: #0e0e2c;
+  --relic: #d9ac55;
+  --dorian: #ecf1f4;
+  --slate: #4a4a68;
+  --lightslate: #8c8ca1;
+  --peach: #f3d9da;
+  --l-success: #06cf9f;
+  --l-warning: #e8973a;
+  --l-error: #fd5b82;
+  --serif: var(--font-serif);
+  --sans: var(--font-sans);
+  --grotesk: var(--font-grotesk);
+  --maxw: 1280px;
+  --rad: 10px;
+  --rad-pill: 999px;
+
+  /* DARK (default) */
+  --l-bg: var(--ink);
+  --surface: #0e0e2c;
+  --surface-2: #13142e;
+  --l-fg: var(--dorian);
+  --l-heading: var(--dorian);
+  --helper: var(--lightslate);
+  --l-primary: var(--relic);
+  --l-primary-fg: #0a0b14;
+  --l-border: color-mix(in srgb, var(--dorian) 12%, transparent);
+  --border-strong: color-mix(in srgb, var(--dorian) 22%, transparent);
+  --l-ring: var(--relic);
+  --card-shadow: 0 24px 60px -28px rgba(0, 0, 0, 0.8);
+  --glow: 0 0 60px -10px color-mix(in srgb, var(--relic) 60%, transparent);
+
+  background: var(--l-bg);
+  color: var(--l-fg);
+  font-family: var(--sans);
+}
+
+:where(html.light) .veil-landing {
+  --l-bg: #d9ac55;
+  --surface: #e2ba6b;
+  --surface-2: #e7c277;
+  --l-fg: #0e0e2c;
+  --l-heading: #0e0e2c;
+  --helper: #5b4a24;
+  --l-primary: #0e0e2c;
+  --l-primary-fg: #ecf1f4;
+  --l-border: color-mix(in srgb, #0e0e2c 16%, transparent);
+  --border-strong: color-mix(in srgb, #0e0e2c 30%, transparent);
+  --l-ring: #0e0e2c;
+  --card-shadow: 0 18px 46px -22px rgba(14, 14, 44, 0.5);
+  --glow: 0 18px 46px -22px rgba(14, 14, 44, 0.45);
+}
+
+.veil-landing * {
+  box-sizing: border-box;
+}
+.veil-landing h1,
+.veil-landing h2,
+.veil-landing h3 {
+  font-family: var(--serif);
+  color: var(--l-heading);
+  line-height: 1.08;
+  font-weight: 400;
+  margin: 0;
+}
+.veil-landing .num,
+.veil-landing .tab {
+  font-variant-numeric: tabular-nums;
+}
+.veil-landing a {
+  color: inherit;
+  text-decoration: none;
+}
+.veil-landing img {
+  max-width: 100%;
+  display: block;
+}
+/* Theme-aware logo swap (matches landing.html's logo-dark / logo-light).
+   Unlayered + class-specific so it wins over `.veil-landing img`. */
+.veil-landing .logo-dark {
+  display: block;
+}
+.veil-landing .logo-light {
+  display: none;
+}
+:where(html.light) .veil-landing .logo-dark {
+  display: none;
+}
+:where(html.light) .veil-landing .logo-light {
+  display: block;
+}
+.veil-landing .wrap {
+  max-width: var(--maxw);
+  margin: 0 auto;
+  padding: 0 24px;
+}
+.veil-landing .eyebrow {
+  font-family: var(--grotesk);
+  font-size: 0.78rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--l-primary);
+  font-weight: 400;
+}
+:where(html.light) .veil-landing .eyebrow {
+  color: var(--onyx);
+}
+.veil-landing .muted {
+  color: var(--helper);
+}
+.veil-landing section {
+  position: relative;
+}
+
+/* buttons */
+.veil-landing .btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  height: 48px;
+  padding: 0 22px;
+  border-radius: var(--rad-pill);
+  font-family: var(--grotesk);
+  font-weight: 600;
+  font-size: 0.95rem;
+  cursor: pointer;
+  border: 1px solid transparent;
+  transition:
+    transform 0.15s ease,
+    opacity 0.2s ease,
+    background 0.2s ease,
+    border-color 0.2s ease;
+  white-space: nowrap;
+}
+.veil-landing .btn:focus-visible {
+  outline: 2px solid var(--l-ring);
+  outline-offset: 3px;
+}
+.veil-landing .btn-primary {
+  background: var(--l-primary);
+  color: var(--l-primary-fg);
+}
+.veil-landing .btn-primary:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--glow);
+}
+.veil-landing .link-quiet {
+  font-family: var(--grotesk);
+  font-weight: 500;
+  font-size: 0.95rem;
+  color: var(--helper);
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+.veil-landing .link-quiet:hover {
+  color: var(--l-primary);
+}
+/* Become-a-creator CTA: bordered button with a flipping label */
+.veil-landing .creator-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 12rem;
+  height: 48px;
+  padding: 0 12px;
+  overflow: hidden;
+  border-radius: var(--rad-pill);
+  border: 1px solid var(--border-strong);
+  font-family: var(--grotesk);
+  font-weight: 500;
+  font-size: 0.95rem;
+  color: var(--helper);
+  transition:
+    color 0.2s ease,
+    border-color 0.2s ease;
+}
+.veil-landing .creator-btn:hover,
+.veil-landing .creator-btn:focus-visible {
+  color: var(--l-primary);
+  border-color: var(--l-primary);
+  outline: none;
+}
+.veil-landing .creator-link .arr {
+  display: inline-block;
+  animation: arrnudge 1.6s ease-in-out infinite;
+}
+.veil-landing .creator-link:hover .arr {
+  transform: translateX(8px);
+  animation: none;
+  transition: transform 0.25s ease;
+}
+@keyframes arrnudge {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  50% {
+    transform: translateX(6px);
+  }
+}
+
+/* app store badges */
+.veil-landing .badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 11px;
+  height: 54px;
+  padding: 0 18px;
+  border-radius: var(--rad-pill);
+  background: var(--l-primary);
+  color: var(--l-primary-fg);
+  border: 1px solid transparent;
+  transition:
+    transform 0.15s ease,
+    box-shadow 0.2s ease;
+}
+.veil-landing .badge:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--glow);
+}
+.veil-landing .badge svg {
+  width: 26px;
+  height: 26px;
+  flex: none;
+}
+.veil-landing .badge .bt {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.05;
+  text-align: left;
+}
+.veil-landing .badge .bt small {
+  font-family: var(--grotesk);
+  font-size: 0.6rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  opacity: 0.75;
+}
+.veil-landing .badge .bt span {
+  font-family: var(--grotesk);
+  font-size: 1.02rem;
+  font-weight: 600;
+}
+.veil-landing .badges {
+  display: flex;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+/* HERO */
+.veil-landing .hero {
+  min-height: 100svh;
+  display: flex;
+  align-items: center;
+  /* symmetric padding so the content sits at the true vertical centre */
+  padding: 80px 0;
+  overflow: hidden;
+}
+.veil-landing .hero-bg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background:
+    radial-gradient(
+      60% 50% at 50% 8%,
+      color-mix(in srgb, var(--relic) 22%, transparent),
+      transparent 70%
+    ),
+    radial-gradient(
+      80% 60% at 80% 30%,
+      color-mix(in srgb, #1b3a5c 40%, transparent),
+      transparent 70%
+    );
+  opacity: 0.9;
+}
+.veil-landing .hero-scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background:
+    radial-gradient(120% 90% at 50% 12%, transparent 30%, var(--l-bg) 92%),
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--l-bg) 40%, transparent),
+      var(--l-bg) 96%
+    );
+}
+/* Decorative city-map overlay: between the hero background and the content. */
+.veil-landing .hero-map {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  color: var(--l-text, #ecf1f4);
+  opacity: 0.02;
+}
+.veil-landing .hero-map line,
+.veil-landing .hero-map path {
+  fill: none;
+  stroke: currentColor;
+  vector-effect: non-scaling-stroke;
+}
+/* plot lines — the faintest layer */
+.veil-landing .hero-map .parcels {
+  opacity: 0.5;
+}
+.veil-landing .hero-map .parcels line {
+  stroke-width: 0.7;
+}
+/* filled building footprints — the most visible layer */
+.veil-landing .hero-map .buildings rect {
+  fill: currentColor;
+  fill-opacity: 0.55;
+  stroke: currentColor;
+  stroke-width: 0.5;
+  vector-effect: non-scaling-stroke;
+}
+/* streets */
+.veil-landing .hero-map .streets path {
+  stroke-width: 1;
+}
+.veil-landing .hero-map .streets path.main {
+  stroke-width: 1.8;
+}
+:where(html.light) .veil-landing .hero-map {
+  color: var(--l-ink, #0e0e2c);
+  opacity: 0.03;
+}
+.veil-landing .hero .wrap {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  text-align: center;
+}
+.veil-landing .hero h1 {
+  font-size: clamp(2.2rem, 6.2vw, 4.6rem);
+  max-width: 16ch;
+  margin: 0 auto;
+  letter-spacing: -0.01em;
+}
+/* "Reveal it." — gold italic accent on its own line */
+.veil-landing .hero h1 .hero-accent {
+  display: block;
+  font-style: italic;
+  color: var(--l-primary);
+}
+:where(html.light) .veil-landing .hero h1 .hero-accent {
+  color: var(--onyx);
+}
+.veil-landing .hero-sub {
+  margin: 26px auto 6px;
+  font-size: clamp(1.05rem, 2vw, 1.3rem);
+  max-width: 64rem;
+  color: var(--helper);
+}
+.veil-landing .hero-tagline {
+  /* bottom gap tuned so the visual (glyph) space above the buttons matches the
+     heading→subheading gap — the big italic heading sits low, so 26px box here
+     reads as a larger gap than above. */
+  margin: 0 auto 15px;
+  font-size: clamp(1.05rem, 2vw, 1.3rem);
+  color: var(--helper);
+}
+/* space between the eyebrow (section title) and the heading,
+   matching the heading→subheading gap */
+.veil-landing .hero .eyebrow {
+  margin: 0 0 26px;
+  font-size: 0.78rem;
+  color: var(--helper);
+}
+.veil-landing .hero-cta {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  margin-top: 32px;
+}
+.veil-landing .scroll-cue {
+  position: fixed;
+  left: 50%;
+  bottom: 22px;
+  transform: translateX(-50%);
+  z-index: 40;
+  font-family: var(--grotesk);
+  font-size: 0.7rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--helper);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  transition: opacity 0.4s ease;
+}
+.veil-landing .scroll-cue.hide {
+  opacity: 0;
+  pointer-events: none;
+}
+.veil-landing .scroll-cue .bar {
+  width: 1px;
+  height: 42px;
+  background: linear-gradient(var(--l-primary), transparent);
+  animation: cue 2.4s ease-in-out infinite;
+}
+@keyframes cue {
+  0%,
+  100% {
+    opacity: 0.3;
+    transform: scaleY(0.6);
+  }
+  50% {
+    opacity: 1;
+    transform: scaleY(1);
+  }
+}
+
+/* IMMERSIVE JOURNEY */
+.veil-landing .journey {
+  position: relative;
+}
+.veil-landing .journey-track {
+  height: 560vh;
+}
+.veil-landing .journey-stage {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow: hidden;
+  background: var(--ink);
+}
+:where(html.light) .veil-landing .journey-stage {
+  background: #15100a;
+}
+.veil-landing .journey-bg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background: radial-gradient(80% 70% at 50% 42%, #1c1530, #0a0b14);
+}
+.veil-landing .journey-canvas {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.veil-landing .journey-grade {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: radial-gradient(
+    140% 110% at 50% 50%,
+    transparent 60%,
+    color-mix(in srgb, var(--ink) 62%, transparent) 100%
+  );
+}
+.veil-landing .journey-head {
+  position: absolute;
+  top: 106px;
+  left: 0;
+  right: 0;
+  z-index: 3;
+  text-align: center;
+  padding: 0 24px;
+}
+.veil-landing .journey-head .eyebrow {
+  color: #8c8ca1;
+  font-size: 0.78rem;
+  margin-bottom: 16px;
+}
+.veil-landing .journey-head h2 {
+  color: #ecf1f4;
+  font-size: clamp(1.4rem, 3vw, 2rem);
+  margin-top: 8px;
+}
+.veil-landing .scene-poster {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  text-align: center;
+  padding: 40px;
+}
+.veil-landing .scene-poster h2 {
+  color: #ecf1f4;
+  max-width: 18ch;
+  margin: 12px auto 0;
+}
+
+/* phone HUD */
+.veil-landing .hud {
+  position: absolute;
+  z-index: 4;
+  /* Align the phone's right edge with the .wrap content gutter used by every
+     other section (max-width 1280 + 24px padding), instead of a loose 6vw. */
+  right: max(24px, calc((100vw - var(--maxw)) / 2 + 24px));
+  top: 50%;
+  transform: translateY(-50%);
+  width: clamp(248px, 23vw, 310px);
+  aspect-ratio: 9 / 19.5;
+  border-radius: 34px;
+  padding: 12px;
+  background: #05060c;
+  border: 1px solid rgba(236, 241, 244, 0.16);
+  box-shadow:
+    0 40px 90px -30px rgba(0, 0, 0, 0.9),
+    inset 0 0 0 5px #000;
+}
+.veil-landing .hud-screen {
+  position: relative;
+  height: 100%;
+  border-radius: 26px;
+  overflow: hidden;
+  background: linear-gradient(180deg, #0a0c18, #070810);
+  border: 1px solid rgba(236, 241, 244, 0.08);
+}
+.veil-landing .hud-island {
+  position: absolute;
+  top: 11px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 74px;
+  height: 20px;
+  background: #000;
+  border-radius: 12px;
+  z-index: 5;
+}
+.veil-landing .hud-status {
+  position: absolute;
+  top: 30px;
+  left: 16px;
+  right: 16px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  z-index: 7;
+}
+.veil-landing .hud-step {
+  font-family: var(--grotesk);
+  font-size: 0.6rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #8c8ca1;
+}
+.veil-landing .hud-timer {
+  font-family: var(--grotesk);
+  font-weight: 600;
+  font-size: 0.9rem;
+  color: #ecf1f4;
+}
+.veil-landing .hud-timer.paused {
+  color: var(--l-warning);
+}
+.veil-landing .screen {
+  position: absolute;
+  inset: 50px 0 0 0;
+  opacity: 0;
+  transition: opacity 0.4s ease;
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.veil-landing .screen.on {
+  opacity: 1;
+}
+.veil-landing .screen-cap {
+  margin-top: auto;
+  padding: 13px 15px 16px;
+  background: linear-gradient(transparent, rgba(5, 6, 12, 0.92));
+}
+.veil-landing .screen-cap b {
+  display: block;
+  font-family: var(--serif);
+  font-size: 1.02rem;
+  line-height: 1.16;
+  color: #ecf1f4;
+}
+.veil-landing .screen-cap span {
+  font-family: var(--grotesk);
+  font-size: 0.68rem;
+  color: #aab0c4;
+}
+.veil-landing .mini-map {
+  width: 100%;
+  flex: 1;
+  display: block;
+}
+.veil-landing .route {
+  stroke: #d9ac55;
+  stroke-width: 2.6;
+  fill: none;
+  stroke-linecap: round;
+  stroke-dasharray: 320;
+  stroke-dashoffset: 320;
+}
+.veil-landing .screen.on .route {
+  animation: draw 2.3s ease forwards;
+}
+@keyframes draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+.veil-landing .vmark circle {
+  filter: drop-shadow(0 0 5px rgba(217, 172, 85, 0.85));
+}
+.veil-landing .ar-screen {
+  background: radial-gradient(120% 80% at 50% 58%, #10243c, #05060c);
+}
+.veil-landing .ar-view {
+  position: relative;
+  flex: 1;
+  overflow: hidden;
+}
+.veil-landing .ar-grid {
+  position: absolute;
+  inset: -20% -10% 0;
+  background:
+    linear-gradient(rgba(159, 216, 255, 0.07) 1px, transparent 1px) 0 0 / 100%
+      22px,
+    linear-gradient(90deg, rgba(159, 216, 255, 0.07) 1px, transparent 1px) 0 0 /
+      22px 100%;
+  transform: perspective(220px) rotateX(52deg);
+  transform-origin: bottom center;
+}
+.veil-landing .ar-ghost {
+  position: absolute;
+  left: 50%;
+  bottom: 14%;
+  width: 80px;
+  height: 142px;
+  transform: translateX(-50%) scale(0.55);
+  opacity: 0;
+  background: radial-gradient(
+    58% 38% at 50% 24%,
+    rgba(170, 222, 255, 0.95),
+    rgba(159, 216, 255, 0.22) 58%,
+    transparent 72%
+  );
+  border-radius: 50% 50% 46% 46% / 42% 42% 58% 58%;
+  mix-blend-mode: screen;
+}
+.veil-landing .screen.on .ar-ghost {
+  animation: materialize 1.9s ease forwards;
+}
+@keyframes materialize {
+  0% {
+    opacity: 0;
+    transform: translateX(-50%) scale(0.55);
+  }
+  55% {
+    opacity: 0.95;
+  }
+  100% {
+    opacity: 0.82;
+    transform: translateX(-50%) scale(1);
+  }
+}
+.veil-landing .ar-ret {
+  position: absolute;
+  top: 46%;
+  left: 50%;
+  width: 52px;
+  height: 52px;
+  transform: translate(-50%, -60%);
+  border: 1.5px solid rgba(217, 172, 85, 0.6);
+  border-radius: 8px;
+}
+.veil-landing .push {
+  position: absolute;
+  top: 48px;
+  left: 10px;
+  right: 10px;
+  z-index: 9;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  padding: 10px 12px;
+  border-radius: 15px;
+  background: rgba(18, 15, 10, 0.94);
+  border: 1px solid rgba(243, 217, 218, 0.32);
+  box-shadow: 0 16px 34px rgba(0, 0, 0, 0.6);
+  transform: translateY(-130%);
+  opacity: 0;
+  transition:
+    transform 0.55s cubic-bezier(0.2, 0.85, 0.25, 1),
+    opacity 0.4s;
+}
+.veil-landing .push.on {
+  transform: none;
+  opacity: 1;
+}
+.veil-landing .push-ic {
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  background: rgba(243, 217, 218, 0.16);
+  display: grid;
+  place-items: center;
+  font-size: 1.05rem;
+  flex: none;
+}
+.veil-landing .push b {
+  display: block;
+  font-family: var(--grotesk);
+  font-weight: 600;
+  font-size: 0.74rem;
+  color: #fff;
+}
+.veil-landing .push span {
+  font-family: var(--grotesk);
+  font-size: 0.64rem;
+  line-height: 1.3;
+  color: #cbb9ba;
+}
+.veil-landing .win-screen {
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 0 18px;
+  background: radial-gradient(80% 70% at 50% 42%, #1c1733, #05060c);
+}
+.veil-landing .win-burst {
+  position: relative;
+  width: 92px;
+  height: 92px;
+  margin-bottom: 6px;
+}
+.veil-landing .win-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 2px solid var(--relic);
+  opacity: 0;
+}
+.veil-landing .screen.on .win-ring {
+  animation: burst 1.3s ease forwards;
+}
+@keyframes burst {
+  0% {
+    transform: scale(0.3);
+    opacity: 0.9;
+  }
+  100% {
+    transform: scale(1.7);
+    opacity: 0;
+  }
+}
+.veil-landing .win-check {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: 2.6rem;
+  color: var(--relic);
+  opacity: 0;
+  transform: scale(0.4);
+}
+.veil-landing .screen.on .win-check {
+  animation: popcheck 0.6s 0.25s ease forwards;
+}
+@keyframes popcheck {
+  0% {
+    transform: scale(0.4);
+    opacity: 0;
+  }
+  60% {
+    transform: scale(1.15);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+.veil-landing .win-screen h4 {
+  font-family: var(--serif);
+  color: #ecf1f4;
+  font-size: 1.22rem;
+  margin: 6px 0 4px;
+}
+.veil-landing .win-sub {
+  font-family: var(--grotesk);
+  font-size: 0.72rem;
+  color: #aab0c4;
+  margin: 0;
+}
+.veil-landing .confetti {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+.veil-landing .confetti i {
+  position: absolute;
+  top: -12px;
+  width: 5px;
+  height: 9px;
+  border-radius: 1px;
+  opacity: 0;
+}
+.veil-landing .screen.on .confetti i {
+  animation: fall 1.9s ease-in forwards;
+}
+.veil-landing .confetti i:nth-child(1) {
+  left: 18%;
+  background: #d9ac55;
+  animation-delay: 0.2s;
+}
+.veil-landing .confetti i:nth-child(2) {
+  left: 30%;
+  background: #f3d9da;
+  animation-delay: 0.45s;
+}
+.veil-landing .confetti i:nth-child(3) {
+  left: 42%;
+  background: #06cf9f;
+  animation-delay: 0.1s;
+}
+.veil-landing .confetti i:nth-child(4) {
+  left: 54%;
+  background: #d9ac55;
+  animation-delay: 0.55s;
+}
+.veil-landing .confetti i:nth-child(5) {
+  left: 66%;
+  background: #f3d9da;
+  animation-delay: 0.3s;
+}
+.veil-landing .confetti i:nth-child(6) {
+  left: 76%;
+  background: #06cf9f;
+  animation-delay: 0.5s;
+}
+.veil-landing .confetti i:nth-child(7) {
+  left: 24%;
+  background: #d9ac55;
+  animation-delay: 0.7s;
+}
+.veil-landing .confetti i:nth-child(8) {
+  left: 60%;
+  background: #f3d9da;
+  animation-delay: 0.15s;
+}
+@keyframes fall {
+  0% {
+    opacity: 1;
+    transform: translateY(0) rotate(0);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(300px) rotate(320deg);
+  }
+}
+.veil-landing .lb-screen {
+  padding: 8px 12px 0;
+}
+.veil-landing .lb-head {
+  font-family: var(--grotesk);
+  font-size: 0.62rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #8c8ca1;
+  padding: 6px 4px 10px;
+}
+.veil-landing .lb-list {
+  position: relative;
+}
+.veil-landing .lb-row {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 9px 10px;
+  border-radius: 11px;
+  margin-bottom: 6px;
+  background: rgba(255, 255, 255, 0.04);
+  transition: transform 0.9s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.veil-landing .screen.on.lb-screen .lb-row {
+  transform: translateY(0) !important;
+}
+.veil-landing .lb-row .rk {
+  font-family: var(--grotesk);
+  font-weight: 700;
+  font-size: 0.82rem;
+  color: #8c8ca1;
+  width: 15px;
+  text-align: center;
+}
+.veil-landing .lb-row .nm {
+  font-family: var(--grotesk);
+  font-size: 0.8rem;
+  color: #ecf1f4;
+  flex: 1;
+}
+.veil-landing .lb-row .tm {
+  font-family: var(--grotesk);
+  font-size: 0.78rem;
+  color: #aab0c4;
+}
+.veil-landing .lb-row .climb {
+  font-family: var(--grotesk);
+  font-size: 0.64rem;
+  font-weight: 700;
+  color: var(--l-success);
+  margin-left: 5px;
+}
+.veil-landing .lb-row.you {
+  background: rgba(217, 172, 85, 0.18);
+  border: 1px solid rgba(217, 172, 85, 0.42);
+}
+.veil-landing .lb-row.you .rk,
+.veil-landing .lb-row.you .nm {
+  color: var(--relic);
+}
+.veil-landing .journey-progress {
+  position: absolute;
+  /* Align with the .wrap content left gutter, mirroring the phone HUD on the right. */
+  left: max(24px, calc((100vw - var(--maxw)) / 2 + 24px));
+  bottom: 34px;
+  z-index: 4;
+  display: flex;
+  gap: 8px;
+}
+.veil-landing .journey-progress i {
+  width: 34px;
+  height: 3px;
+  border-radius: 2px;
+  background: rgba(236, 241, 244, 0.18);
+}
+.veil-landing .journey-progress i.on {
+  background: var(--relic);
+}
+@media (max-width: 720px) {
+  .veil-landing .hud {
+    right: 50%;
+    transform: translate(50%, -46%);
+    top: 46%;
+    width: min(70vw, 260px);
+  }
+  .veil-landing .journey-progress {
+    left: 50%;
+    transform: translateX(-50%);
+  }
+}
+
+/* GENERIC SECTIONS */
+.veil-landing .sec {
+  padding: clamp(72px, 11vh, 140px) 0;
+}
+.veil-landing .sec-head {
+  max-width: 62ch;
+}
+.veil-landing .sec-head h2 {
+  font-size: clamp(2rem, 4.4vw, 3.2rem);
+  letter-spacing: -0.01em;
+}
+.veil-landing .sec-head p {
+  color: var(--helper);
+  font-size: 1.12rem;
+  margin-top: 16px;
+}
+/* Creator question: kept on a single, centred line on desktop; allowed to wrap
+   on narrow screens so the long RO copy never overflows. */
+.veil-landing .creator-q {
+  text-align: center;
+  white-space: nowrap;
+}
+@media (max-width: 640px) {
+  .veil-landing .creator-q {
+    white-space: normal;
+  }
+}
+.veil-landing #world .sec-head,
+.veil-landing #features .sec-head,
+.veil-landing #proof .sec-head {
+  text-align: center;
+  margin-left: auto;
+  margin-right: auto;
+}
+/* Section heads styled like the Games catalog head (.cat-head): theme-aware
+   eyebrow (--helper) at 0.78rem with 18px below it, and a large serif title
+   (clamp matches .cat-head h1) with -0.01em tracking. The title COLOUR is left
+   untouched (the forced dark-stage #ecf1f4) per request. Applied to: world,
+   features ("How it plays"), creator ("The creator experience"), competitions
+   ("This weekend · București"), proof ("The city, so far"), faq ("Questions").
+   Competitions uses .comp/.wrap2 instead of .sec-head, so it is targeted by its
+   #id directly (the id selector outranks the .comp overrides below). */
+.veil-landing #world .sec-head .eyebrow,
+.veil-landing #features .sec-head .eyebrow,
+.veil-landing #creator .sec-head .eyebrow,
+.veil-landing #proof .sec-head .eyebrow,
+.veil-landing #faq .sec-head .eyebrow,
+.veil-landing #competitions .eyebrow {
+  color: var(--helper);
+  font-size: 0.78rem;
+  margin-bottom: 18px;
+}
+.veil-landing #world .sec-head h2,
+.veil-landing #features .sec-head h2,
+.veil-landing #creator .sec-head h2,
+.veil-landing #faq .sec-head h2,
+.veil-landing #competitions h2 {
+  color: #ecf1f4;
+  font-size: clamp(2rem, 5vw, 3.4rem);
+  letter-spacing: -0.01em;
+  margin-top: 0;
+}
+.veil-landing .sec-head.center {
+  text-align: center;
+  margin-left: auto;
+  margin-right: auto;
+  margin-bottom: 26px;
+}
+.veil-landing .reveal {
+  opacity: 0;
+  transform: translateY(26px);
+  filter: blur(8px);
+}
+.veil-landing .reveal.in {
+  opacity: 1;
+  transform: none;
+  filter: none;
+  transition:
+    opacity 0.7s ease,
+    transform 0.7s ease,
+    filter 0.7s ease;
+}
+
+/* MAP */
+.veil-landing .map-shell {
+  margin-top: 26px;
+  position: relative;
+  border: 1px solid var(--l-border);
+  border-radius: var(--rad);
+  overflow: hidden;
+  background: var(--surface);
+  box-shadow: var(--card-shadow);
+}
+.veil-landing .map-canvas {
+  position: relative;
+  width: 100%;
+  height: clamp(380px, 56vh, 560px);
+}
+.veil-landing .map-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.veil-landing #park {
+  fill: color-mix(in srgb, var(--l-success) 20%, transparent);
+  stroke: color-mix(in srgb, var(--l-success) 34%, transparent);
+  stroke-width: 1;
+}
+.veil-landing .map-buildings rect {
+  fill: color-mix(in srgb, var(--l-fg) 7%, transparent);
+  stroke: var(--l-border);
+  stroke-width: 0.5;
+}
+:where(html.light) .veil-landing .map-buildings rect {
+  fill: color-mix(in srgb, var(--onyx) 9%, transparent);
+}
+.veil-landing .map-streets path {
+  stroke: var(--border-strong);
+  stroke-width: 1.1;
+  opacity: 0.4;
+}
+.veil-landing .map-streets path.blvd {
+  stroke-width: 3.4;
+  opacity: 0.5;
+}
+.veil-landing .map-labels text {
+  font-family: var(--grotesk);
+  font-size: 13px;
+  letter-spacing: 0.04em;
+  fill: var(--helper);
+}
+.veil-landing .map-labels .obj {
+  font-size: 12px;
+  font-weight: 600;
+  fill: var(--l-heading);
+  opacity: 0.7;
+}
+.veil-landing .map-labels .water {
+  fill: #5b8fb8;
+  opacity: 0.8;
+}
+.veil-landing .pin {
+  position: absolute;
+  transform: translate(-50%, -100%) scale(0);
+  transform-origin: 50% 100%;
+  cursor: pointer;
+  z-index: 3;
+  transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.veil-landing .pin.in {
+  transform: translate(-50%, -100%) scale(1);
+}
+.veil-landing .pin svg,
+.veil-landing .pin img {
+  display: block;
+  width: 28px;
+  height: 38px;
+  filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.5));
+}
+.veil-landing .pin:hover .pop,
+.veil-landing .pin:focus-visible .pop {
+  opacity: 1;
+  transform: translate(-50%, -12px);
+  pointer-events: auto;
+}
+.pool .num {
+  margin-top: 32px;
+  margin-bottom: 32px;
+}
+.veil-landing .pin .pop {
+  position: absolute;
+  left: 50%;
+  bottom: 100%;
+  transform: translate(-50%, -2px);
+  opacity: 0;
+  pointer-events: none;
+  width: 208px;
+  background: var(--surface-2);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--rad);
+  padding: 12px 13px;
+  box-shadow: var(--card-shadow);
+  transition:
+    opacity 0.2s ease,
+    transform 0.2s ease;
+  z-index: 9;
+}
+.veil-landing .pin .pop b {
+  font-family: var(--serif);
+  font-size: 1rem;
+  color: var(--l-heading);
+  display: block;
+}
+.veil-landing .pin .pop .meta {
+  font-family: var(--grotesk);
+  font-size: 0.7rem;
+  color: var(--helper);
+  margin-top: 5px;
+  letter-spacing: 0.02em;
+}
+.veil-landing .map-legend {
+  position: absolute;
+  left: 16px;
+  bottom: 16px;
+  z-index: 4;
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.veil-landing .chip {
+  font-family: var(--grotesk);
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  padding: 6px 11px;
+  border-radius: var(--rad-pill);
+  background: color-mix(in srgb, var(--l-bg) 70%, transparent);
+  border: 1px solid var(--border-strong);
+  color: var(--l-fg);
+}
+
+/* FEATURES */
+.veil-landing .feat-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1px;
+  margin-top: 26px;
+  background: var(--l-border);
+  border: 1px solid var(--l-border);
+}
+.veil-landing .feat {
+  background: var(--l-bg);
+  padding: 30px 26px 34px;
+  min-height: 210px;
+  display: flex;
+  flex-direction: column;
+}
+.veil-landing .feat .ic {
+  width: 46px;
+  height: 46px;
+  border: 1px solid var(--border-strong);
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  color: var(--l-primary);
+  margin-bottom: 18px;
+}
+:where(html.light) .veil-landing .feat .ic {
+  color: var(--onyx);
+}
+.veil-landing .feat .ic svg {
+  width: 22px;
+  height: 22px;
+}
+.veil-landing .feat h3 {
+  font-size: 1.34rem;
+  margin-bottom: 8px;
+}
+.veil-landing .feat p {
+  color: var(--helper);
+  font-size: 0.96rem;
+}
+@media (max-width: 900px) {
+  .veil-landing .feat-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+@media (max-width: 560px) {
+  .veil-landing .feat-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* CREATOR */
+.veil-landing .creator {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 64px;
+  align-items: center;
+  /* match the title→content gap used across the other sections (e.g. #world .map-shell) */
+  margin-top: 26px;
+}
+.veil-landing .creator-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.veil-landing .cstep {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 18px;
+  padding: 18px 0;
+  border-top: 1px solid var(--l-border);
+}
+.veil-landing .cstep:last-child {
+  border-bottom: 1px solid var(--l-border);
+}
+.veil-landing .cstep .n {
+  font-family: var(--grotesk);
+  font-weight: 700;
+  color: var(--l-primary);
+  font-size: 0.95rem;
+}
+:where(html.light) .veil-landing .cstep .n {
+  color: var(--onyx);
+}
+.veil-landing .cstep h4 {
+  font-family: var(--serif);
+  font-size: 1.2rem;
+  color: var(--l-heading);
+  margin: 0 0 4px;
+}
+.veil-landing .cstep p {
+  margin: 0;
+  color: var(--helper);
+  font-size: 0.94rem;
+}
+.veil-landing .creator-panel {
+  border: 1px solid var(--l-border);
+  border-radius: var(--rad);
+  background: var(--surface);
+  box-shadow: var(--card-shadow);
+  overflow: hidden;
+}
+.veil-landing .cp-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 13px 16px;
+  border-bottom: 1px solid var(--l-border);
+  font-family: var(--grotesk);
+  font-size: 0.78rem;
+  color: var(--helper);
+}
+.veil-landing .cp-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--border-strong);
+}
+.veil-landing .cp-body {
+  padding: 20px;
+}
+.veil-landing .cp-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--l-border);
+  font-family: var(--grotesk);
+  font-size: 0.86rem;
+}
+.veil-landing .cp-row:last-child {
+  border-bottom: 0;
+}
+.veil-landing .cp-row .k {
+  color: var(--helper);
+}
+.veil-landing .cp-row .v {
+  color: var(--l-heading);
+  font-weight: 600;
+}
+.veil-landing .cp-earn {
+  margin-top: 10px;
+  padding: 16px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--rad);
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+.veil-landing .cp-earn .big {
+  font-family: var(--grotesk);
+  font-weight: 700;
+  font-size: 1.7rem;
+  color: var(--l-primary);
+}
+:where(html.light) .veil-landing .cp-earn .big {
+  color: var(--onyx);
+}
+@media (max-width: 880px) {
+  .veil-landing .creator {
+    grid-template-columns: 1fr;
+    gap: 40px;
+  }
+}
+
+/* COMPETITIONS */
+.veil-landing .comp {
+  background: var(--onyx);
+  color: #ecf1f4;
+  border-radius: var(--rad);
+  padding: clamp(40px, 6vw, 72px);
+  position: relative;
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--relic) 24%, transparent);
+  box-shadow: 0 40px 90px -40px rgba(0, 0, 0, 0.7);
+  text-align: center;
+}
+.veil-landing .comp::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    60% 100% at 100% 0%,
+    rgba(217, 172, 85, 0.22),
+    transparent 60%
+  );
+}
+.veil-landing .comp .wrap2 {
+  position: relative;
+  z-index: 2;
+}
+.veil-landing .comp .wrap2 p {
+  margin-left: auto;
+  margin-right: auto;
+}
+.veil-landing .comp .eyebrow {
+  color: var(--relic);
+}
+.veil-landing .comp h2 {
+  color: #ecf1f4;
+  font-size: clamp(2rem, 4.4vw, 3rem);
+}
+.veil-landing .pool {
+  font-family: var(--grotesk);
+  font-weight: 700;
+  font-size: clamp(3rem, 9vw, 6rem);
+  color: var(--relic);
+  letter-spacing: -0.02em;
+  line-height: 1;
+  margin: 18px auto 6px;
+}
+.veil-landing .tiers {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1px;
+  margin-top: 56px;
+  background: rgba(236, 241, 244, 0.12);
+  border: 1px solid rgba(236, 241, 244, 0.12);
+}
+/* Competitions: more breathing room between the non-title elements
+   (heading → prize pool → description → tiers). Title spacing is left as-is. */
+.veil-landing #competitions .pool {
+  margin-top: 56px;
+  margin-bottom: 56px;
+}
+.veil-landing #competitions .tiers {
+  margin-top: 32px;
+}
+.veil-landing .tier {
+  background: var(--onyx);
+  padding: 24px 22px;
+  text-align: left;
+}
+.veil-landing .tier .pl {
+  font-family: var(--grotesk);
+  font-size: 0.72rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #8c8ca1;
+}
+.veil-landing .tier .amt {
+  font-family: var(--grotesk);
+  font-weight: 700;
+  font-size: 1.7rem;
+  color: #ecf1f4;
+  margin: 8px 0 2px;
+}
+.veil-landing .tier small {
+  color: #8c8ca1;
+  font-size: 0.84rem;
+}
+@media (max-width: 680px) {
+  .veil-landing .tiers {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* PROOF */
+.veil-landing .stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1px;
+  background: var(--l-border);
+  border: 1px solid var(--l-border);
+  margin-top: 26px;
+}
+.veil-landing .stat {
+  background: var(--l-bg);
+  padding: 30px 24px;
+}
+.veil-landing .stat .v {
+  font-family: var(--grotesk);
+  font-weight: 700;
+  font-size: clamp(2rem, 4vw, 2.8rem);
+  color: var(--l-heading);
+  letter-spacing: -0.01em;
+}
+.veil-landing .stat .l {
+  color: var(--helper);
+  font-size: 0.9rem;
+  margin-top: 4px;
+  font-family: var(--grotesk);
+}
+.veil-landing .quotes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+  margin-top: 26px;
+}
+.veil-landing .quote {
+  border: 1px solid var(--l-border);
+  border-radius: var(--rad);
+  padding: 30px;
+  background: var(--surface);
+  box-shadow: var(--card-shadow);
+}
+.veil-landing .quote p {
+  font-family: var(--serif);
+  font-size: 1.3rem;
+  line-height: 1.45;
+  color: var(--l-heading);
+  margin: 0 0 18px;
+}
+.veil-landing .quote .who {
+  font-family: var(--grotesk);
+  font-size: 0.82rem;
+  color: var(--helper);
+  letter-spacing: 0.02em;
+}
+@media (max-width: 760px) {
+  .veil-landing .stats {
+    grid-template-columns: 1fr 1fr;
+  }
+  .veil-landing .quotes {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* FAQ */
+.veil-landing .faq-list {
+  max-width: 760px;
+  /* match the title→content gap used across the other sections (e.g. #world .map-shell) */
+  margin: 26px auto 0;
+  border-top: 1px solid var(--l-border);
+}
+.veil-landing .faq-item {
+  border-bottom: 1px solid var(--l-border);
+}
+.veil-landing .faq-item summary {
+  list-style: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 24px 0;
+}
+.veil-landing .faq-item summary::-webkit-details-marker {
+  display: none;
+}
+.veil-landing .faq-item summary:focus-visible {
+  outline: 2px solid var(--l-ring);
+  outline-offset: 4px;
+  border-radius: var(--rad);
+}
+.veil-landing .faq-q {
+  font-family: var(--serif);
+  font-size: clamp(1.12rem, 2.2vw, 1.4rem);
+  color: var(--l-heading);
+  line-height: 1.3;
+}
+.veil-landing .faq-mark {
+  position: relative;
+  flex: none;
+  width: 18px;
+  height: 18px;
+}
+.veil-landing .faq-mark::before,
+.veil-landing .faq-mark::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  background: var(--l-primary);
+  transition:
+    transform 0.25s ease,
+    opacity 0.25s ease;
+}
+:where(html.light) .veil-landing .faq-mark::before,
+:where(html.light) .veil-landing .faq-mark::after {
+  background: var(--onyx);
+}
+.veil-landing .faq-mark::before {
+  width: 18px;
+  height: 2px;
+  transform: translate(-50%, -50%);
+}
+.veil-landing .faq-mark::after {
+  width: 2px;
+  height: 18px;
+  transform: translate(-50%, -50%);
+}
+.veil-landing .faq-item[open] .faq-mark::after {
+  transform: translate(-50%, -50%) scaleY(0);
+  opacity: 0;
+}
+.veil-landing .faq-a {
+  margin: 0;
+  padding: 0 40px 24px 0;
+  color: var(--helper);
+  font-size: 1.05rem;
+  line-height: 1.6;
+  max-width: 64ch;
+}
+
+/* PAGE END — shares the hero's decorative backdrop behind the final CTA + footer */
+.veil-end {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+/* lift the real content above the absolutely-positioned overlay layers */
+.veil-end .final,
+.veil-end > footer {
+  position: relative;
+  z-index: 2;
+}
+/* let the backdrop show through the footer (overrides the footer's solid bg) */
+.veil-end > footer {
+  background: transparent;
+}
+
+/* FINAL CTA */
+.veil-landing .final {
+  text-align: center;
+  padding: clamp(80px, 13vh, 160px) 0;
+}
+.veil-landing .final .mark {
+  height: 54px;
+  width: auto;
+  margin: 0 auto 28px;
+}
+.veil-landing .final h2 {
+  font-size: clamp(2.4rem, 6vw, 4.2rem);
+  letter-spacing: -0.015em;
+}
+.veil-landing .final h2 em {
+  font-style: italic;
+  color: var(--l-primary);
+}
+:where(html.light) .veil-landing .final h2 em {
+  color: var(--onyx);
+}
+.veil-landing .final-cta {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 30px;
+  flex-wrap: wrap;
+  margin-top: 36px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .veil-landing *,
+  .veil-landing *::before,
+  .veil-landing *::after {
+    animation-duration: 0.001s !important;
+    transition-duration: 0.001s !important;
+  }
+  .veil-landing .reveal {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+  .veil-landing .pin {
+    transform: translate(-50%, -100%) scale(1);
+  }
+}
+
+/* GAMES PARALLAX (landing) — adapted from Aceternity Hero Parallax.
+   Mobile-first: base styles target small screens; min-width breakpoints scale up
+   the cards, gaps, edge fade, and head type for tablet (>=640px) and desktop
+   (>=1024px). */
+.veil-landing .gpx {
+  position: relative;
+  padding: clamp(48px, 9vh, 80px) 0;
+  overflow: hidden;
+}
+/* Head sits above the card stage (z-index) so during the reveal it can ride down,
+   centered over the dimmed cards, then rise back to this top slot. Spacing mirrors
+   the other section heads: eyebrow -> heading -> subheading. */
+.veil-landing .gpx-head {
+  position: relative;
+  z-index: 3;
+  text-align: center;
+  margin-left: auto;
+  margin-right: auto;
+  max-width: 62ch;
+  will-change: transform;
+}
+.veil-landing .gpx-head .eyebrow {
+  margin-bottom: 12px;
+}
+.veil-landing .gpx-head h2 {
+  font-size: clamp(1.7rem, 7vw, 2.1rem);
+  margin-top: 8px;
+}
+.veil-landing .gpx-head .muted {
+  margin-top: 12px;
+  font-size: 1rem;
+}
+/* Stage is the page container (.wrap): bounds the rows to the same gutters as
+   every other section, so the first card aligns with the rest of the page.
+   The horizontal mask dissolves the rows into the gutters over a `--gpx-fade`
+   ramp on each side (narrower on mobile so it doesn't eat the small viewport). */
+.veil-landing .gpx-stage {
+  --gpx-fade: 28px;
+  position: relative;
+  z-index: 1;
+  margin-top: 28px;
+  -webkit-mask-image: linear-gradient(
+    to right,
+    transparent 0,
+    #000 var(--gpx-fade),
+    #000 calc(100% - var(--gpx-fade)),
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    to right,
+    transparent 0,
+    #000 var(--gpx-fade),
+    #000 calc(100% - var(--gpx-fade)),
+    transparent 100%
+  );
+}
+/* Dimming scrim painted over the cards (under the head). It fades out during the
+   reveal, so the cards start subtle and resolve to full strength. */
+.veil-landing .gpx-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background: color-mix(in srgb, var(--l-bg) 78%, transparent);
+}
+.veil-landing .gpx-rows {
+  --gpx-gap: 16px;
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--gpx-gap);
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+.veil-landing .gpx-row {
+  display: flex;
+  gap: var(--gpx-gap);
+  width: max-content;
+  will-change: transform;
+}
+/* Reverse rows start anchored to the container's right edge, then slide left —
+   mirroring the alternating drift of the Aceternity hero parallax. */
+.veil-landing .gpx-row-rev {
+  margin-left: auto;
+}
+.veil-landing .gpx-tile {
+  position: relative;
+  flex: none;
+  width: clamp(180px, 66vw, 240px);
+  height: clamp(132px, 48vw, 176px);
+  border-radius: var(--rad);
+  overflow: hidden;
+  border: 1px solid var(--l-border);
+  box-shadow: var(--card-shadow);
+  /* Own isolation boundary so the title's mix-blend-mode filter composites
+     against the card's own contents. Without this, WebKit/Safari drops the blend
+     because the parallax ancestors (will-change/3D transforms) put it on a
+     separate compositing layer with no backdrop. */
+  isolation: isolate;
+}
+.veil-landing .gpx-img {
+  object-fit: cover;
+}
+.veil-landing .gpx-tile-scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, transparent 40%, rgba(5, 6, 12, 0.85));
+}
+.veil-landing .gpx-tile-title {
+  position: absolute;
+  left: 14px;
+  bottom: 12px;
+  z-index: 1;
+  font-family: var(--serif);
+  font-size: 1.05rem;
+  /* Title uses the fixed brand gold in both themes. */
+  color: var(--relic);
+}
+/* Brand color filter over the whole card. z-index 2 keeps it above the title
+   (z-index 1) so the cast covers the cover image, scrim, and title together.
+   mix-blend-mode: color recolours everything to the brand hue (a duotone-style
+   grade) while keeping each pixel's luminance, so it reads clearly even over the
+   already-warm covers and the title stays legible.
+   Uses the fixed brand gold (--relic) rather than --l-primary, which flips to a
+   dark, desaturated onyx in light mode and would barely tint anything. */
+.veil-landing .gpx-tile-filter {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background: var(--relic);
+  mix-blend-mode: color;
+  opacity: 0.7;
+}
+
+/* Tablet and up */
+@media (min-width: 640px) {
+  .veil-landing .gpx-head .eyebrow {
+    margin-bottom: 16px;
+  }
+  .veil-landing .gpx-head h2 {
+    font-size: clamp(2rem, 5vw, 2.6rem);
+  }
+  .veil-landing .gpx-head .muted {
+    margin-top: 16px;
+    font-size: 1.08rem;
+  }
+  .veil-landing .gpx-stage {
+    --gpx-fade: 48px;
+    margin-top: 40px;
+  }
+  .veil-landing .gpx-rows {
+    --gpx-gap: 28px;
+  }
+  .veil-landing .gpx-tile {
+    width: clamp(240px, 40vw, 300px);
+    height: clamp(176px, 30vw, 222px);
+  }
+  .veil-landing .gpx-tile-title {
+    left: 18px;
+    bottom: 16px;
+    font-size: 1.25rem;
+  }
+}
+
+/* Desktop and up */
+@media (min-width: 1024px) {
+  .veil-landing .gpx {
+    padding: clamp(72px, 11vh, 140px) 0;
+  }
+  .veil-landing .gpx-head h2 {
+    font-size: clamp(2.2rem, 4.4vw, 3.2rem);
+  }
+  .veil-landing .gpx-head .muted {
+    font-size: 1.12rem;
+  }
+  .veil-landing .gpx-stage {
+    --gpx-fade: 80px;
+    margin-top: 48px;
+  }
+  .veil-landing .gpx-rows {
+    --gpx-gap: 40px;
+  }
+  .veil-landing .gpx-tile {
+    width: clamp(280px, 24vw, 336px);
+    height: clamp(206px, 18vw, 248px);
+  }
+  .veil-landing .gpx-tile-title {
+    left: 20px;
+    bottom: 18px;
+    font-size: 1.35rem;
+  }
+}

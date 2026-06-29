@@ -1,5 +1,5 @@
 import { auth } from "@clerk/nextjs/server";
-import type { Role } from "./sync";
+import { normalizeRoles, type Role } from "./sync";
 
 export class UnauthorizedError extends Error {
   constructor() {
@@ -17,21 +17,41 @@ export class ForbiddenError extends Error {
 
 export interface CurrentUser {
   clerkId: string;
-  role: Role;
+  roles: Role[];
+  onboarded: boolean;
 }
 
-/** Pure authz check — unit-testable without Clerk. Admins satisfy any requirement. */
+/** Session-token shape we read from Clerk's `metadata` claim. */
+type RoleMetadata = {
+  roles?: string[];
+  /** Legacy single-role claim, still accepted as a fallback. */
+  role?: string;
+  onboarded?: boolean;
+};
+
+/**
+ * Whether a user holds a role. `admin` is an escalation that satisfies every
+ * requirement. Pure + unit-testable without Clerk.
+ */
+export function hasRole(user: CurrentUser | null, role: Role): boolean {
+  if (!user) return false;
+  return user.roles.includes("admin") || user.roles.includes(role);
+}
+
+/** Pure authz check. Throws when the user is missing or lacks the role. */
 export function assertRole(user: CurrentUser | null, required: Role): CurrentUser {
   if (!user) throw new UnauthorizedError();
-  if (user.role !== required && user.role !== "admin") throw new ForbiddenError(required);
+  if (!hasRole(user, required)) throw new ForbiddenError(required);
   return user;
 }
 
 export async function getCurrentUser(): Promise<CurrentUser | null> {
   const { userId, sessionClaims } = await auth();
   if (!userId) return null;
-  const role = ((sessionClaims?.metadata as { role?: Role } | undefined)?.role ?? "player") as Role;
-  return { clerkId: userId, role };
+  const metadata = (sessionClaims?.metadata as RoleMetadata | undefined) ?? {};
+  // Prefer the multi-role claim; fall back to the legacy single `role`.
+  const roles = normalizeRoles(metadata.roles ?? (metadata.role ? [metadata.role] : undefined));
+  return { clerkId: userId, roles, onboarded: metadata.onboarded === true };
 }
 
 export async function requireRole(required: Role): Promise<CurrentUser> {

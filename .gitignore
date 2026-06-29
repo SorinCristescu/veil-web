@@ -44,3 +44,6 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 .playwright-mcp/
+
+# local AI skill reference files (not app code)
+docs/ai-worflows/veil-skills/

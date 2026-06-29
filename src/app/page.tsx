@@ -3,7 +3,7 @@ import { SiteFooter } from "@/components/marketing/site-footer";
 import { LandingPage } from "@/components/marketing/landing-page";
 import { FinalCtaSection } from "@/components/marketing/sections/final-cta";
 import { HeroMap } from "@/components/marketing/hero-map";
-import { SeamIntro } from "@/components/marketing/seam-intro";
+import { VeilIntro } from "@/components/marketing/veil-intro";
 import { INTRO } from "@/components/marketing/intro";
 import { listPublishedGames } from "@/server/catalog/read";
 import "@/components/marketing/landing.css";
@@ -12,7 +12,7 @@ export default async function Home() {
   const games = await listPublishedGames();
   return (
     <>
-      <SeamIntro />
+      <VeilIntro />
       <SiteHeader introDelay={INTRO.header} />
       <div className="veil-landing">
         <LandingPage games={games} />

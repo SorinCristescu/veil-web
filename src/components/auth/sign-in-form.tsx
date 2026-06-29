@@ -8,6 +8,7 @@ import { Loader2 } from "lucide-react";
 import { AuthShell, BottomGradient, LabelInputContainer } from "@/components/auth/auth-shell";
 import { OAuthButtons } from "@/components/auth/oauth-buttons";
 import { Input } from "@/components/ui/input";
+import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp";
 import { Label } from "@/components/ui/label";
 import { useT } from "@/components/language-provider";
 
@@ -96,18 +97,25 @@ export function SignInForm() {
         subtitle={t({ en: `We sent a sign-in code to ${email}.`, ro: `Am trimis un cod de conectare la ${email}.` })}
       >
         <form onSubmit={handleVerify} className="flex flex-col gap-4">
-          <LabelInputContainer>
+          <LabelInputContainer className="items-center">
             <Label htmlFor="code">{t({ en: "Verification code", ro: "Cod de verificare" })}</Label>
-            <Input
+            <InputOTP
               id="code"
-              inputMode="numeric"
-              autoComplete="one-time-code"
-              required
+              maxLength={6}
+              autoFocus
               value={code}
-              onChange={(e) => setCode(e.target.value)}
-              placeholder="123456"
-              className="h-11 tracking-[0.4em]"
-            />
+              onChange={setCode}
+              containerClassName="justify-center"
+            >
+              <InputOTPGroup>
+                <InputOTPSlot index={0} className="h-12 w-12 text-base" />
+                <InputOTPSlot index={1} className="h-12 w-12 text-base" />
+                <InputOTPSlot index={2} className="h-12 w-12 text-base" />
+                <InputOTPSlot index={3} className="h-12 w-12 text-base" />
+                <InputOTPSlot index={4} className="h-12 w-12 text-base" />
+                <InputOTPSlot index={5} className="h-12 w-12 text-base" />
+              </InputOTPGroup>
+            </InputOTP>
           </LabelInputContainer>
 
           {error ? (

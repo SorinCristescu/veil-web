@@ -2,89 +2,78 @@
    `.veil-landing`. Theme is driven by the `.light` / `.dark` class that
    next-themes sets on <html> (dark is the default). */
 
-/* Seam-of-light intro: point → vertical line → horizontal expand → part.
-   The core grows from a point to a full-screen sheet, then hands off to two
-   halves that retract outward from the centre, parting like a veil. */
-.veil-seam {
+/* Veil intro — GSAP-driven opening choreography (see veil-intro.tsx):
+   mark draws on → collapses to a point → vertical line → full-screen sheet →
+   splits and parts to reveal the page. Styles only set the static look and the
+   pre-animation state; all motion is owned by the GSAP timeline.
+
+   --vi-accent is the mark/seam colour (gold on the dark backdrop, onyx on the
+   light gold backdrop — mirroring veil-mark-dark.png / veil-mark-light.png). */
+.vi-overlay {
+  --vi-accent: #d9ac55;
   position: fixed;
   inset: 0;
   z-index: 200;
   overflow: hidden;
   pointer-events: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #0a0b14;
 }
-.veil-seam-core {
+:where(html.light) .vi-overlay {
+  --vi-accent: #0e0e2c;
+  background: #d9ac55;
+}
+.vi-svg {
+  position: relative;
+  width: clamp(180px, 32vw, 360px);
+  height: auto;
+  color: var(--vi-accent);
+  overflow: visible;
+  filter: drop-shadow(0 0 26px color-mix(in srgb, var(--vi-accent) 32%, transparent));
+}
+.vi-svg path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 0.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  /* pathLength=1 in the markup → the dash spans the whole path; offset 1 hides
+     it until GSAP draws it on (offset → 0). Keeps the mark hidden during SSR. */
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+}
+.vi-core {
   position: absolute;
   left: 50%;
   top: 50%;
   transform: translate(-50%, -50%);
-  width: 2px;
-  height: 2px;
-  border-radius: 3px;
-  background: #d9ac55;
-  box-shadow: 0 0 40px 8px rgba(217, 172, 85, 0.85);
-  animation: veil-core 1.4s cubic-bezier(0.65, 0, 0.35, 1) forwards;
+  width: 0;
+  height: 0;
+  opacity: 0;
+  border-radius: 999px;
+  background: var(--vi-accent);
+  box-shadow: 0 0 44px 9px color-mix(in srgb, var(--vi-accent) 75%, transparent);
 }
-@keyframes veil-core {
-  0% {
-    width: 2px;
-    height: 2px;
-  }
-  18% {
-    width: 2px;
-    height: 100vh;
-  }
-  40% {
-    width: 100vw;
-    height: 100vh;
-    box-shadow: none;
-  }
-  44% {
-    width: 100vw;
-    height: 100vh;
-    opacity: 1;
-  }
-  45%,
-  100% {
-    width: 100vw;
-    height: 100vh;
-    opacity: 0;
-  }
-}
-.veil-seam-half {
+.vi-half {
   position: absolute;
   top: 0;
   height: 100%;
   width: 50.2vw;
-  background: #d9ac55;
+  background: var(--vi-accent);
   opacity: 0;
 }
-.veil-seam-half.left {
+.vi-half.left {
   left: 0;
   transform-origin: left center;
-  animation: veil-part 1.4s cubic-bezier(0.76, 0, 0.24, 1) forwards;
 }
-.veil-seam-half.right {
+.vi-half.right {
   right: 0;
   transform-origin: right center;
-  animation: veil-part 1.4s cubic-bezier(0.76, 0, 0.24, 1) forwards;
-}
-@keyframes veil-part {
-  0%,
-  44% {
-    opacity: 0;
-    transform: scaleX(1);
-  }
-  45% {
-    opacity: 1;
-    transform: scaleX(1);
-  }
-  100% {
-    opacity: 1;
-    transform: scaleX(0);
-  }
 }
 @media (prefers-reduced-motion: reduce) {
-  .veil-seam {
+  .vi-overlay {
     display: none;
   }
 }
@@ -1058,15 +1047,28 @@
   font-size: 1.12rem;
   margin-top: 16px;
 }
-/* Creator question: kept on a single, centred line on desktop; allowed to wrap
-   on narrow screens so the long RO copy never overflows. */
+/* Creator question: kept on a single, centred line on desktop. The heading is
+   longer than the 62ch text column, so to stay truly centred it breaks out of
+   that column (width:max-content) and is centred on the column's axis via the
+   left:50% / translateX(-50%) trick — otherwise the overflowing nowrap line
+   anchors to the left and only looks centred for the shorter second line.
+   On narrow screens it returns to normal flow and wraps. */
 .veil-landing .creator-q {
   text-align: center;
   white-space: nowrap;
+  width: max-content;
+  max-width: 92vw;
+  position: relative;
+  left: 50%;
+  transform: translateX(-50%);
 }
 @media (max-width: 640px) {
   .veil-landing .creator-q {
     white-space: normal;
+    width: auto;
+    max-width: 100%;
+    left: auto;
+    transform: none;
   }
 }
 .veil-landing #world .sec-head,
@@ -1103,6 +1105,15 @@
   font-size: clamp(2rem, 5vw, 3.4rem);
   letter-spacing: -0.01em;
   margin-top: 0;
+}
+/* Light theme: these four section heads switch from the forced dark-stage
+   off-white to pure black, matching the light-theme Veil wordmark (which is
+   solid #000 on the gold background). */
+:where(html.light) .veil-landing #world .sec-head h2,
+:where(html.light) .veil-landing #features .sec-head h2,
+:where(html.light) .veil-landing #creator .sec-head h2,
+:where(html.light) .veil-landing #faq .sec-head h2 {
+  color: #000;
 }
 .veil-landing .sec-head.center {
   text-align: center;

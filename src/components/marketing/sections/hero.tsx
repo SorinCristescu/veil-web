@@ -44,6 +44,8 @@ export function HeroSection() {
             {
               text: t({ en: "Reveal it.", ro: "Dezvăluie-l." }),
               className: "hero-accent",
+              // Lands ~1s after the heading settles, on its own beat.
+              delay: INTRO.reveal - INTRO.heading,
             },
           ]}
         />

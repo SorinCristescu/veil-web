@@ -22,7 +22,10 @@ const STEPS = [
   },
   {
     n: "03",
-    title: { en: "Price & submit for review", ro: "Stabilește prețul & trimite la verificare" },
+    title: {
+      en: "Price & submit for review",
+      ro: "Stabilește prețul & trimite la verificare",
+    },
     body: {
       en: "Set a price, attach merchant offers, send it to review — most clear in 48h.",
       ro: "Stabilești un preț, atașezi oferte de la localuri, îl trimiți în coada Admin. Majoritatea trec verificarea în 48h.",
@@ -44,12 +47,19 @@ export function CreatorSection() {
     <section className="sec" id="creator">
       <div className="wrap">
         <div className="sec-head center reveal">
-          <p className="eyebrow">{t({ en: "The creator experience", ro: "Experiența creatorului" })}</p>
+          <p className="eyebrow">
+            {t({ en: "The creator experience", ro: "Experiența creatorului" })}
+          </p>
           <h2 style={{ textAlign: "center" }}>
             <span className="creator-q" style={{ display: "block" }}>
-              {t({ en: "Know a street nobody else knows?", ro: "Știi o stradă pe care n-o știe nimeni?" })}
+              {t({
+                en: "Know a street nobody else knows?",
+                ro: "Știi o stradă pe care n-o știe nimeni?",
+              })}
             </span>
-            <span style={{ display: "block", color: "var(--l-primary)" }}>{t({ en: "Make it a game.", ro: "Fă din ea un joc." })}</span>
+            <span style={{ display: "block", color: "var(--l-primary)" }}>
+              {t({ en: "Make it a game.", ro: "Fă din ea un joc." })}
+            </span>
           </h2>
           <p>
             {t({
@@ -77,41 +87,64 @@ export function CreatorSection() {
               <span className="cp-dot" />
               <span className="cp-dot" />
               <span className="cp-dot" />
-              <span style={{ marginLeft: 8 }}>{t({ en: "Creator Studio — “The Lion's Gate”", ro: "Creator Studio — „Poarta Leului”" })}</span>
+              <span style={{ marginLeft: 8 }}>
+                {t({
+                  en: "Creator Studio — “The Lion's Gate”",
+                  ro: "Creator Studio — „Poarta Leului”",
+                })}
+              </span>
             </div>
             <div className="cp-body">
               <div className="cp-row">
-                <span className="k">{t({ en: "District", ro: "Cartier" })}</span>
+                <span className="k">
+                  {t({ en: "District", ro: "Cartier" })}
+                </span>
                 <span className="v">Centrul Vechi</span>
               </div>
               <div className="cp-row">
-                <span className="k">{t({ en: "Steps placed", ro: "Pași plasați" })}</span>
+                <span className="k">
+                  {t({ en: "Steps placed", ro: "Pași plasați" })}
+                </span>
                 <span className="v num">5 / 5</span>
               </div>
               <div className="cp-row">
-                <span className="k">{t({ en: "Avg. play time", ro: "Durată medie" })}</span>
+                <span className="k">
+                  {t({ en: "Avg. play time", ro: "Durată medie" })}
+                </span>
                 <span className="v num">42 min</span>
               </div>
               <div className="cp-row">
-                <span className="k">{t({ en: "Merchant offers", ro: "Oferte locale" })}</span>
+                <span className="k">
+                  {t({ en: "Merchant offers", ro: "Oferte locale" })}
+                </span>
                 <span className="v num">2</span>
               </div>
               <div className="cp-row">
-                <span className="k">{t({ en: "Review status", ro: "Stare verificare" })}</span>
+                <span className="k">
+                  {t({ en: "Review status", ro: "Stare verificare" })}
+                </span>
                 <span className="v" style={{ color: "var(--l-success)" }}>
                   ● {t({ en: "Approved", ro: "Aprobat" })}
                 </span>
               </div>
               <div className="cp-earn">
-                <span className="muted" style={{ fontFamily: "var(--grotesk)", fontSize: ".8rem" }}>
-                  {t({ en: "Earnings · last 30 days", ro: "Câștiguri · ultimele 30 zile" })}
+                <span
+                  className="muted"
+                  style={{ fontFamily: "var(--grotesk)", fontSize: ".8rem" }}
+                >
+                  {t({
+                    en: "Earnings · last 30 days",
+                    ro: "Câștiguri · ultimele 30 zile",
+                  })}
                 </span>
-                <span className="big num">4.820 lei</span>
+                <span className="big num">4.820 ron</span>
               </div>
             </div>
           </div>
         </div>
-        <div style={{ textAlign: "center", marginTop: "clamp(72px, 11vh, 140px)" }}>
+        <div
+          style={{ textAlign: "center", marginTop: "clamp(72px, 11vh, 140px)" }}
+        >
           <Link className="btn btn-primary reveal" href="/studio">
             {t({ en: "Open Creator Studio", ro: "Deschide Creator Studio" })}
           </Link>

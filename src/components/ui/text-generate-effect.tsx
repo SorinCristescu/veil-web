@@ -4,7 +4,16 @@ import { type ElementType } from "react";
 import { motion, useReducedMotion } from "motion/react";
 import { cn } from "@/lib/utils";
 
-export type GenerateLine = { text: string; className?: string };
+export type GenerateLine = {
+  text: string;
+  className?: string;
+  /**
+   * Extra seconds added on top of `delay` for this line's first word, letting a
+   * line start on its own beat. When omitted, the line continues the running
+   * word-by-word stagger from the previous lines.
+   */
+  delay?: number;
+};
 
 /**
  * Text Generate Effect (after Aceternity UI: ui.aceternity.com/components/text-generate-effect).
@@ -45,30 +54,32 @@ export function TextGenerateEffect({
   const multiline = segments.length > 1;
   const Tag = (as ?? "div") as ElementType;
 
-  let wordIndex = 0;
+  let wordCounter = 0;
 
   return (
     <Tag className={className}>
       {segments.map((line, li) => {
         const wordsArray = line.text.split(" ");
-        return (
+        // A line with an explicit delay starts on its own beat; otherwise it
+        // chains from the running word count so lines flow together.
+        const lineBase = line.delay != null ? delay + line.delay : delay + wordCounter * staggerEach;
+        const node = (
           <span key={li} className={cn(multiline && "block whitespace-nowrap", line.className)}>
-            {wordsArray.map((word, wi) => {
-              const index = wordIndex++;
-              return (
-                <motion.span
-                  key={`${li}-${wi}`}
-                  initial={reduced ? false : { opacity: 0, filter: filter ? "blur(10px)" : "blur(0px)" }}
-                  animate={{ opacity: 1, filter: "blur(0px)" }}
-                  transition={{ duration, delay: delay + index * staggerEach, ease: "easeOut" }}
-                >
-                  {word}
-                  {wi < wordsArray.length - 1 ? " " : ""}
-                </motion.span>
-              );
-            })}
+            {wordsArray.map((word, wi) => (
+              <motion.span
+                key={`${li}-${wi}`}
+                initial={reduced ? false : { opacity: 0, filter: filter ? "blur(10px)" : "blur(0px)" }}
+                animate={{ opacity: 1, filter: "blur(0px)" }}
+                transition={{ duration, delay: lineBase + wi * staggerEach, ease: "easeOut" }}
+              >
+                {word}
+                {wi < wordsArray.length - 1 ? " " : ""}
+              </motion.span>
+            ))}
           </span>
         );
+        wordCounter += wordsArray.length;
+        return node;
       })}
     </Tag>
   );
